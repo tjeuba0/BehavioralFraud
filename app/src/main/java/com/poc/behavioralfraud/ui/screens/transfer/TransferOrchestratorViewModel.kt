@@ -1,15 +1,20 @@
 package com.poc.behavioralfraud.ui.screens.transfer
 
 import android.app.Application
+import android.os.Build
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.poc.behavioralfraud.BuildConfig
 import com.poc.behavioralfraud.data.collector.BehavioralCollector
 import com.poc.behavioralfraud.data.mock.MockBank
 import com.poc.behavioralfraud.data.mock.MockTransferLimits
 import com.poc.behavioralfraud.data.model.BehavioralFeatures
 import com.poc.behavioralfraud.data.model.BehavioralProfile
+import com.poc.behavioralfraud.data.model.FEATURE_SCHEMA_VERSION
 import com.poc.behavioralfraud.data.model.FraudAnalysisResult
+import com.poc.behavioralfraud.data.model.SessionMetadata
+import com.poc.behavioralfraud.data.model.SessionType
 import com.poc.behavioralfraud.data.repository.ProfileRepository
 import com.poc.behavioralfraud.data.scorer.LocalScorer
 import com.poc.behavioralfraud.network.BackendClient
@@ -161,13 +166,14 @@ class TransferOrchestratorViewModel(application: Application) : AndroidViewModel
             collector.stopSession()
             sessionActive = false
         }
+        val metadata = buildMetadata()
 
         // 2. Silent enrollment OR verification
         val txSummary = txSummary()
         val record = if (profile == null) {
-            silentEnroll(features, txSummary)
+            silentEnroll(features, metadata, txSummary)
         } else {
-            silentVerify(features, profile, enrollmentFeatures, txSummary)
+            silentVerify(features, profile, enrollmentFeatures, metadata, txSummary)
         }
 
         // 3. Persist record
@@ -175,14 +181,33 @@ class TransferOrchestratorViewModel(application: Application) : AndroidViewModel
         Log.d(TAG, "Verification recorded: score=${record.riskScore} src=${record.source}")
     }
 
+    /**
+     * TASK-032 — session metadata attached to every backend payload. Outside a
+     * study this is a PRODUCTION-labeled session where operator == target, so
+     * the derived impostor label is false.
+     */
+    private fun buildMetadata(): SessionMetadata = SessionMetadata(
+        sessionId = collector.getSessionId(),
+        schemaVersion = FEATURE_SCHEMA_VERSION,
+        sessionType = SessionType.PRODUCTION,
+        operatorId = USER_ID,
+        targetProfileUserId = USER_ID,
+        conditions = emptyList(),
+        appVersion = BuildConfig.VERSION_NAME,
+        deviceModel = Build.MODEL ?: "",
+        screenDensityDpi = collector.getScreenDensityDpi(),
+        eventCounts = collector.getEventCounts(),
+    )
+
     private fun silentEnroll(
         features: BehavioralFeatures,
+        metadata: SessionMetadata,
         txSummary: String,
     ): ProfileRepository.VerificationRecord {
         // Send to backend; if it builds profile, save it. Otherwise just log baseline.
         val (reasoning, score) = try {
             val response = runBlockingIO {
-                backendClient.enrollSession(USER_ID, features)
+                backendClient.enrollSession(USER_ID, features, metadata)
             }
             profileRepo.addEnrollmentFeatures(features)
             if (response.status == "completed" && response.profile != null) {
@@ -210,11 +235,12 @@ class TransferOrchestratorViewModel(application: Application) : AndroidViewModel
         features: BehavioralFeatures,
         profile: BehavioralProfile,
         enrollmentFeatures: List<BehavioralFeatures>,
+        metadata: SessionMetadata,
         txSummary: String,
     ): ProfileRepository.VerificationRecord {
         val (result, source) = try {
             val backendResult = runBlockingIO {
-                backendClient.verifyTransaction(USER_ID, features, profile)
+                backendClient.verifyTransaction(USER_ID, features, profile, metadata)
             }
             backendResult to "backend"
         } catch (e: Exception) {

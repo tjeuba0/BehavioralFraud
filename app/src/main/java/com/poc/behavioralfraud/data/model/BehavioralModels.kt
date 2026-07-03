@@ -71,6 +71,56 @@ data class TransactionInfo(
 )
 
 /**
+ * Version of the feature computation schema. Bump whenever the way a feature
+ * is computed changes (units, formula) — analysis must never mix vectors
+ * across versions. v1 = original px-based units.
+ */
+const val FEATURE_SCHEMA_VERSION = 1
+
+/**
+ * How a session was produced — drives the enroll-vs-verify branch in study
+ * mode and labels the session for offline analysis.
+ */
+enum class SessionType {
+    GENUINE_ENROLL,     // participant enrolling their own profile
+    GENUINE_VERIFY,     // participant verifying against their own profile
+    IMPOSTOR_TRIAL,     // operator ≠ target profile (fraud simulation)
+    ATTACK_SCRIPT,      // scripted/automated input (bot simulation)
+    PRODUCTION,         // normal app usage outside a study
+}
+
+/**
+ * Physical condition under which a study session was performed. Enum (not
+ * free-form string) so two operators can never label the same condition
+ * two different ways.
+ */
+enum class StudyCondition {
+    SITTING, STANDING, WALKING, LYING, NON_DOMINANT_HAND, ONE_HANDED, ON_TABLE,
+}
+
+/**
+ * Session-level metadata attached to every backend payload (TASK-032).
+ *
+ * The impostor label is a logical consequence of operator/target — never a
+ * hand-filled boolean, so it cannot be mislabeled.
+ */
+data class SessionMetadata(
+    val sessionId: String,               // full UUID, generated at startSession
+    val schemaVersion: Int,              // FEATURE_SCHEMA_VERSION at collection time
+    val sessionType: SessionType,
+    val operatorId: String,              // who is physically holding the device
+    val targetProfileUserId: String,     // profile the session is compared against
+    val conditions: List<StudyCondition>,
+    val appVersion: String,
+    val deviceModel: String,
+    val screenDensityDpi: Int,
+    val eventCounts: Map<String, Int>,   // "touch" -> 47, "sensor" -> 4200, ...
+) {
+    // Not serialized (no backing field) — backend derives the same label.
+    val isImpostorLabel: Boolean get() = operatorId != targetProfileUserId
+}
+
+/**
  * Extracted features from raw behavioral data (sent to LLM)
  */
 data class BehavioralFeatures(

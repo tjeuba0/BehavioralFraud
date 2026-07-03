@@ -71,6 +71,7 @@ class BehavioralCollector(private val context: Context) : DefaultLifecycleObserv
     private var screenWidthValue = 0
     private var screenHeightValue = 0
     private var screenDensityValue = 0.0
+    private var screenDensityDpiValue = 0
     private var batteryLevelValue = 0
     private var isChargingValue = false
 
@@ -186,7 +187,7 @@ class BehavioralCollector(private val context: Context) : DefaultLifecycleObserv
         overLimitSheetShownAt = 0L
         decisionTimeOverLimitMs = 0L
 
-        sessionId = UUID.randomUUID().toString().take(8)
+        sessionId = UUID.randomUUID().toString()
         sessionStartTime = System.currentTimeMillis()
         isCollecting = true
 
@@ -585,6 +586,7 @@ class BehavioralCollector(private val context: Context) : DefaultLifecycleObserv
         screenWidthValue = displayMetrics.widthPixels
         screenHeightValue = displayMetrics.heightPixels
         screenDensityValue = displayMetrics.density.toDouble()
+        screenDensityDpiValue = displayMetrics.densityDpi
 
         val batteryManager = context.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
         batteryLevelValue = batteryManager?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: 0
@@ -631,4 +633,8 @@ class BehavioralCollector(private val context: Context) : DefaultLifecycleObserv
         "touch" to touchEvents.size, "textChange" to textChangeEvents.size,
         "sensor" to sensorEvents.size, "navigation" to navigationEvents.size
     )
+
+    fun getSessionId(): String = sessionId
+
+    fun getScreenDensityDpi(): Int = screenDensityDpiValue
 }

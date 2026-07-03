@@ -8,6 +8,7 @@ import com.poc.behavioralfraud.data.model.BehavioralFeatures
 import com.poc.behavioralfraud.data.model.BehavioralProfile
 import com.poc.behavioralfraud.data.model.EnrollResponse
 import com.poc.behavioralfraud.data.model.FraudAnalysisResult
+import com.poc.behavioralfraud.data.model.SessionMetadata
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
@@ -52,10 +53,15 @@ class BackendClient(
      */
     suspend fun enrollSession(
         userId: String,
-        features: BehavioralFeatures
+        features: BehavioralFeatures,
+        metadata: SessionMetadata? = null
     ): EnrollResponse = withContext(Dispatchers.IO) {
         val body = JsonObject().apply {
             addProperty("user_id", userId)
+            metadata?.let {
+                addProperty("session_id", it.sessionId)
+                add("metadata", gson.toJsonTree(it))
+            }
             add("session_features", gson.toJsonTree(features))
         }
         val bodyJson = gson.toJson(body)
@@ -85,10 +91,15 @@ class BackendClient(
     suspend fun verifyTransaction(
         userId: String,
         features: BehavioralFeatures,
-        profile: BehavioralProfile
+        profile: BehavioralProfile,
+        metadata: SessionMetadata? = null
     ): FraudAnalysisResult = withContext(Dispatchers.IO) {
         val body = JsonObject().apply {
             addProperty("user_id", userId)
+            metadata?.let {
+                addProperty("session_id", it.sessionId)
+                add("metadata", gson.toJsonTree(it))
+            }
             add("current_session", gson.toJsonTree(features))
             add("profile", gson.toJsonTree(profile))
         }
