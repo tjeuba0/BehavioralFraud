@@ -103,13 +103,17 @@ Before researching ANY feature, issue, or bug, ALWAYS read documentation FIRST i
 
 ## Build Commands
 
+Two product flavors since TASK-035 (dimension `mode`): `production` (no raw
+upload code path) and `study` (raw-session spool + upload, appId suffix `.study`).
+
 ```bash
-./gradlew assembleDebug          # Debug APK
-./gradlew assembleRelease        # Release APK
-./gradlew installDebug           # Build and install on device
-./gradlew lint                   # Run lint checks
-./gradlew clean                  # Clean build
-./gradlew test                   # Unit tests
+./gradlew assembleProductionDebug   # Production-feel debug APK
+./gradlew assembleStudyDebug        # Study debug APK (raw upload enabled)
+./gradlew assembleDebug             # Both flavors' debug APKs
+./gradlew installProductionDebug    # Build and install on device
+./gradlew lint                      # Run lint checks
+./gradlew clean                     # Clean build
+./gradlew test                      # Unit tests (all variants)
 ```
 
 ## Setup Requirements

@@ -38,6 +38,23 @@ android {
         }
     }
 
+    // TASK-035 — `study` flavor carries the raw-session upload path (behavioral
+    // study instrumentation). `production` ships a no-op sink: the upload code
+    // path does not exist in production-feel builds (privacy gate by source set).
+    flavorDimensions += "mode"
+    productFlavors {
+        create("production") {
+            dimension = "mode"
+            buildConfigField("boolean", "STUDY_MODE", "false")
+        }
+        create("study") {
+            dimension = "mode"
+            applicationIdSuffix = ".study"
+            versionNameSuffix = "-study"
+            buildConfigField("boolean", "STUDY_MODE", "true")
+        }
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true

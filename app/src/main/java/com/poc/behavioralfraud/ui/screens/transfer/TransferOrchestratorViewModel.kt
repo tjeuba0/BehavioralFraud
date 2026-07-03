@@ -15,6 +15,8 @@ import com.poc.behavioralfraud.data.model.FEATURE_SCHEMA_VERSION
 import com.poc.behavioralfraud.data.model.FraudAnalysisResult
 import com.poc.behavioralfraud.data.model.SessionMetadata
 import com.poc.behavioralfraud.data.model.SessionType
+import com.poc.behavioralfraud.data.model.TransactionInfo
+import com.poc.behavioralfraud.data.study.RawSessionSink
 import com.poc.behavioralfraud.data.repository.ProfileRepository
 import com.poc.behavioralfraud.data.scorer.LocalScorer
 import com.poc.behavioralfraud.network.BackendClient
@@ -52,6 +54,8 @@ class TransferOrchestratorViewModel(application: Application) : AndroidViewModel
     private val profileRepo = ProfileRepository(application)
     private val backendClient = BackendClient()
     private val localScorer = LocalScorer()
+    // Flavor-resolved: study = spool+upload, production = no-op (TASK-035).
+    private val rawSessionSink = RawSessionSink(application, backendClient)
 
     private var sessionActive: Boolean = false
 
@@ -179,6 +183,15 @@ class TransferOrchestratorViewModel(application: Application) : AndroidViewModel
         // 3. Persist record
         profileRepo.addVerificationRecord(record)
         Log.d(TAG, "Verification recorded: score=${record.riskScore} src=${record.source}")
+
+        // 4. Raw session sink (TASK-035) — study flavor spools+uploads the raw
+        // event stream; production sink is a no-op. Transaction content is
+        // never handed to the sink (empty TransactionInfo; sink also redacts).
+        runCatching {
+            runBlockingIO {
+                rawSessionSink.submit(collector.getSession(TransactionInfo("", "", "")), metadata)
+            }
+        }.onFailure { Log.w(TAG, "Raw session sink error", it) }
     }
 
     /**

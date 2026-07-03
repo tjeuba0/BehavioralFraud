@@ -178,6 +178,37 @@ class BackendClient(
     }
 
     /**
+     * TASK-035 — upload a gzipped raw-session payload (study flavor only;
+     * production never calls this — its RawSessionSink is a no-op).
+     *
+     * Body is pre-gzipped by the caller so the exact same bytes serve as the
+     * on-disk spool file and the request body. Backend must run a gzip
+     * request-decompression middleware (FastAPI does not decompress natively).
+     *
+     * Deliberately does NOT log the body — raw sessions are 1–2 MB of JSON.
+     */
+    suspend fun uploadRawSession(
+        sessionId: String,
+        gzippedJson: ByteArray
+    ): Unit = withContext(Dispatchers.IO) {
+        val url = "${this@BackendClient.baseUrl}/session/$sessionId/raw"
+        Log.d(TAG, "→ POST $url (${gzippedJson.size} bytes gzipped)")
+
+        val request = Request.Builder()
+            .url(url)
+            .header("Content-Encoding", "gzip")
+            .post(gzippedJson.toRequestBody(jsonMediaType))
+            .build()
+
+        client.newCall(request).execute().use { response ->
+            Log.d(TAG, "← ${response.code} $url")
+            if (!response.isSuccessful) {
+                throw IOException("Backend error ${response.code} uploading raw session $sessionId")
+            }
+        }
+    }
+
+    /**
      * Execute HTTP request and return response body string.
      * Logs response status and body at DEBUG level.
      * Throws IOException with meaningful message on failure.
