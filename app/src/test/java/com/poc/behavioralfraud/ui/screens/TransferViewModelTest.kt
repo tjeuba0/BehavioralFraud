@@ -107,9 +107,9 @@ class TransferViewModelTest {
         // are about Z-score logic against enrollment baseline, not rule engine).
         sessionHourOfDay = 14,           // afternoon, not [0..5] dark window
         lightAvgLux = 300.0,             // lit
-        avgTapPrecisionOffsetPx = 10.0,  // > 2px threshold
-        tapPrecisionStdDev = 5.0,        // > 1px threshold
-        interTapVelocityStdDev = 0.5,    // > 0.005 threshold
+        avgTapPrecisionOffsetDp = 10.0,  // > 0.67dp threshold
+        tapPrecisionStdDev = 5.0,        // > 0.33dp threshold
+        interTapVelocityStdDev = 0.5,    // > 0.00167 dp/ms threshold
     )
 
     private val sampleProfile = BehavioralProfile(

@@ -54,7 +54,10 @@ class EnhancedFeaturesTest {
         val mockPrefsEditor = mockk<SharedPreferences.Editor>(relaxed = true)
         val mockResources = mockk<Resources>(relaxed = true)
         every { mockResources.displayMetrics } returns DisplayMetrics().apply {
-            widthPixels = 1080; heightPixels = 2340; density = 2.75f
+            // density = 1f so px == dp and expected values below stay in raw
+            // event coordinates (schema v2 normalizes screen-length features
+            // to dp — scaling itself is covered by DensityNormalizationTest).
+            widthPixels = 1080; heightPixels = 2340; density = 1f
         }
 
         mockContext = mockk(relaxed = true)

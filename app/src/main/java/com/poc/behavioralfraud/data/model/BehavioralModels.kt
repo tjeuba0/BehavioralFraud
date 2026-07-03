@@ -73,9 +73,12 @@ data class TransactionInfo(
 /**
  * Version of the feature computation schema. Bump whenever the way a feature
  * is computed changes (units, formula) — analysis must never mix vectors
- * across versions. v1 = original px-based units.
+ * across versions.
+ *  - v1: original px-based units.
+ *  - v2 (TASK-033): all screen-length features normalized px → dp so vectors
+ *    are comparable across devices with different densities.
  */
-const val FEATURE_SCHEMA_VERSION = 1
+const val FEATURE_SCHEMA_VERSION = 2
 
 /**
  * How a session was produced — drives the enroll-vs-verify branch in study
@@ -139,7 +142,7 @@ data class BehavioralFeatures(
     val totalTouchEvents: Int,
     val avgTouchSize: Double,
     val avgTouchDurationMs: Double,
-    val avgSwipeVelocity: Double,
+    val avgSwipeVelocity: Double,   // dp/s since schema v2 (px/s in v1)
 
     // Sensor - Gyroscope stability
     val gyroStabilityX: Double,
@@ -174,7 +177,7 @@ data class BehavioralFeatures(
     val burstCount: Int = 0,
     val avgBurstLength: Double = 0.0,
 
-    // Phase 1 — Enhanced Touch
+    // Phase 1 — Enhanced Touch. Schema v2: centroid/spread/length in dp.
     val touchCentroidX: Double = 0.0,
     val touchCentroidY: Double = 0.0,
     val touchSpreadX: Double = 0.0,
@@ -269,11 +272,11 @@ data class BehavioralFeatures(
 
     // FR-CL-13 — Touch micro-biometrics (6 features, pure extractor — no new
     // collector / sensor / permission). All zero-defaults for backend
-    // backward-compat.
-    val avgTapPrecisionOffsetPx: Double = 0.0,
-    val tapPrecisionStdDev: Double = 0.0,
-    val avgInterTapVelocityPxPerMs: Double = 0.0,
-    val interTapVelocityStdDev: Double = 0.0,
+    // backward-compat. Schema v2: dp units (density-normalized).
+    val avgTapPrecisionOffsetDp: Double = 0.0,
+    val tapPrecisionStdDev: Double = 0.0,        // dp since schema v2
+    val avgInterTapVelocityDpPerMs: Double = 0.0,
+    val interTapVelocityStdDev: Double = 0.0,    // dp/ms since schema v2
     val dominantHandSide: String = "AMBIGUOUS",
     val tapJitterPostDownMs: Double = 0.0,
 )

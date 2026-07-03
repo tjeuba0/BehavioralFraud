@@ -14,8 +14,8 @@ Mục tiêu: mỗi behavioral session tự gán nhãn được (impostor = hệ 
 | Task | Tên | Status | Scope | Depends |
 |------|-----|--------|-------|---------|
 | TASK-032 | SessionMetadata + sessionId UUID đầy đủ + schemaVersion | DONE | BehavioralModels, BehavioralCollector, BackendClient, TransferOrchestratorViewModel | — |
-| TASK-033 | px→dp + schemaVersion=2 + đồng bộ rule engine | IN_PROGRESS | FeatureComputation, BehavioralModels (rename 2 field Px), LocalScorer (threshold /3.0 @ ref density 3.0), ProfileRepository (schema guard) | 032 |
-| TASK-034 | Nanos timestamp cho raw event | TODO | 4 event model + BehavioralSession (`eventTimeNanos`), collector dùng hardware timestamp / elapsedRealtimeNanos | 032 |
+| TASK-033 | px→dp + schemaVersion=2 + đồng bộ rule engine | DONE | FeatureComputation, BehavioralModels (rename 2 field Px), LocalScorer (threshold /3.0 @ ref density 3.0), ProfileRepository (schema guard) | 032 |
+| TASK-034 | Nanos timestamp cho raw event | IN_PROGRESS | 4 event model + BehavioralSession (`eventTimeNanos`), collector dùng hardware timestamp / elapsedRealtimeNanos | 032 |
 | TASK-035 | Flavor `study` + raw upload + spool-to-disk | TODO | build.gradle.kts (flavors), RawSessionSink (2 source set), BackendClient.uploadRawSession (gzip), orchestrator hook, redact TransactionInfo | 032 |
 | TASK-036 | Màn Study Session (Dev Menu) | TODO | StudySessionConfig one-shot, StudySessionScreen, route `dev/study-session` gated STUDY_MODE, study path trong orchestrator | 032, 035 |
 | TASK-037 | Golden fixtures + parity test | TODO | `fixtures/` 3 kịch bản (normal / paste_heavy / bot_like), FixtureParityTest, README cho team AI | 033, 034 |

@@ -30,14 +30,19 @@ internal data class BaseFeatures(
     val timeFromLastInputToConfirm: Long
 )
 
+/** Guard against zero/negative mock densities in tests — treat as 1 (px == dp). */
+internal fun safeDensity(density: Float): Float = if (density > 0f) density else 1f
+
 internal fun computeBaseFeatures(
     textSnapshot: List<TextChangeEvent>,
     touchSnapshot: List<TouchEvent>,
     sensorSnapshot: List<SensorEvent>,
     navSnapshot: List<NavigationEvent>,
     sessionStartTime: Long,
-    endTime: Long
+    endTime: Long,
+    density: Float = 1f
 ): BaseFeatures {
+    val dpPerPx = 1f / safeDensity(density)
     val interCharDelays = mutableListOf<Long>()
     val sortedTextEvents = textSnapshot.sortedBy { it.timestamp }
     for (i in 1 until sortedTextEvents.size) {
@@ -69,7 +74,8 @@ internal fun computeBaseFeatures(
         if (dt > 0) {
             val dx = moveEvents[i].x - moveEvents[i - 1].x
             val dy = moveEvents[i].y - moveEvents[i - 1].y
-            velocities.add(kotlin.math.sqrt((dx * dx + dy * dy).toDouble()) / dt * 1000)
+            // Schema v2: dp/s so swipe velocity is comparable across densities.
+            velocities.add(kotlin.math.sqrt((dx * dx + dy * dy).toDouble()) / dt * 1000 * dpPerPx)
         }
     }
 
@@ -208,14 +214,18 @@ internal data class TouchEnhanced(
 internal fun computeTouchEnhanced(
     downEvents: List<TouchEvent>,
     moveEvents: List<TouchEvent>,
-    touchDurations: List<Long>
+    touchDurations: List<Long>,
+    density: Float = 1f
 ): TouchEnhanced {
+    // Schema v2: centroid/spread/length in dp (linear scale — dividing the
+    // aggregate equals dividing every sample).
+    val dpPerPx = 1.0 / safeDensity(density)
     val downXCoords = downEvents.map { it.x.toDouble() }
     val downYCoords = downEvents.map { it.y.toDouble() }
-    val touchCentroidX = if (downXCoords.isNotEmpty()) downXCoords.average() else 0.0
-    val touchCentroidY = if (downYCoords.isNotEmpty()) downYCoords.average() else 0.0
-    val touchSpreadX = stdDev(downEvents.map { it.x })
-    val touchSpreadY = stdDev(downEvents.map { it.y })
+    val touchCentroidX = if (downXCoords.isNotEmpty()) downXCoords.average() * dpPerPx else 0.0
+    val touchCentroidY = if (downYCoords.isNotEmpty()) downYCoords.average() * dpPerPx else 0.0
+    val touchSpreadX = stdDev(downEvents.map { it.x }) * dpPerPx
+    val touchSpreadY = stdDev(downEvents.map { it.y }) * dpPerPx
 
     val swipeGestures = moveEvents.groupBy { it.downTime }
     val swipeDirections = mutableListOf<String>()
@@ -249,7 +259,7 @@ internal fun computeTouchEnhanced(
         touchSpreadX = touchSpreadX,
         touchSpreadY = touchSpreadY,
         dominantSwipeDirection = dominantSwipeDirection,
-        avgSwipeLength = if (swipeLengths.isNotEmpty()) swipeLengths.average() else 0.0,
+        avgSwipeLength = if (swipeLengths.isNotEmpty()) swipeLengths.average() * dpPerPx else 0.0,
         touchDurationStdDev = touchDurationStdDev,
         longPressRatio = if (touchDurations.isNotEmpty()) {
             touchDurations.count { it > 500 }.toDouble() / touchDurations.size
@@ -445,15 +455,17 @@ internal fun computeExtendedSensorFeatures(
  * any permission.
  *
  * Six signals:
- *  - tap precision avg + std dev (offset from nearest 50dp grid center)
- *  - inter-tap velocity avg + std dev (px/ms between consecutive DOWNs)
+ *  - tap precision avg + std dev (offset from nearest 50dp grid center, in dp)
+ *  - inter-tap velocity avg + std dev (dp/ms between consecutive DOWNs)
  *  - dominantHandSide enum (LEFT / RIGHT / AMBIGUOUS) from x-centroid bias
  *  - post-DOWN tap jitter (ms to first MOVE event in same tap window)
+ *
+ * Schema v2 (TASK-033): length outputs are density-normalized to dp.
  */
 internal data class TouchMicroBiometrics(
-    val avgTapPrecisionOffsetPx: Double,
+    val avgTapPrecisionOffsetDp: Double,
     val tapPrecisionStdDev: Double,
-    val avgInterTapVelocityPxPerMs: Double,
+    val avgInterTapVelocityDpPerMs: Double,
     val interTapVelocityStdDev: Double,
     val dominantHandSide: String,
     val tapJitterPostDownMs: Double,
@@ -478,9 +490,10 @@ internal fun computeTouchMicroBiometrics(
     if (downs.isEmpty()) {
         return TouchMicroBiometrics(0.0, 0.0, 0.0, 0.0, "AMBIGUOUS", 0.0)
     }
+    val dpPerPx = 1.0 / safeDensity(density)
 
     // REQ-01/02 — tap precision offset from nearest 50dp grid center.
-    val cellPx = (TOUCH_GRID_CELL_DP * density)
+    val cellPx = (TOUCH_GRID_CELL_DP * safeDensity(density))
     val offsets: List<Float> = downs.map { ev ->
         val cx = (kotlin.math.round(ev.x / cellPx) * cellPx) + (cellPx / 2f)
         val cy = (kotlin.math.round(ev.y / cellPx) * cellPx) + (cellPx / 2f)
@@ -488,25 +501,30 @@ internal fun computeTouchMicroBiometrics(
         val dy = ev.y - cy
         kotlin.math.sqrt(dx * dx + dy * dy)
     }
-    val avgPrecisionOffsetPx = if (offsets.isEmpty()) 0.0 else offsets.map { it.toDouble() }.average()
-    val tapPrecisionStdDev = stdDev(offsets)
+    // Schema v2: offsets measured in px on the density-scaled grid, then
+    // normalized to dp (linear — dividing avg/std equals dividing samples).
+    val avgPrecisionOffsetDp =
+        if (offsets.isEmpty()) 0.0 else offsets.map { it.toDouble() }.average() * dpPerPx
+    val tapPrecisionStdDev = stdDev(offsets) * dpPerPx
 
-    // REQ-03/04 — inter-tap velocity between consecutive DOWN events.
+    // REQ-03/04 — inter-tap velocity between consecutive DOWN events (dp/ms).
     val velocities: List<Double> = downs.zipWithNext().mapNotNull { (a, b) ->
         val dt = (b.timestamp - a.timestamp).toDouble()
         if (dt <= 0.0) return@mapNotNull null
         val dx = (b.x - a.x).toDouble()
         val dy = (b.y - a.y).toDouble()
-        kotlin.math.sqrt(dx * dx + dy * dy) / dt
+        kotlin.math.sqrt(dx * dx + dy * dy) / dt * dpPerPx
     }
     val avgInterTapVelocity = if (velocities.isEmpty()) 0.0 else velocities.average()
     val interTapVelocityStdDev = stdDevDouble(velocities)
 
-    // REQ-05 — hand dominance from existing centroid X relative to screen width.
+    // REQ-05 — hand dominance from centroid X relative to screen width.
+    // Centroid arrives in dp since schema v2 — convert width to dp so the
+    // ratio stays unit-consistent (identical to the old px/px ratio).
     val dominantHandSide = if (screenWidthPx <= 0) {
         "AMBIGUOUS"
     } else {
-        val ratio = touchCentroidX / screenWidthPx.toDouble()
+        val ratio = touchCentroidX / (screenWidthPx.toDouble() * dpPerPx)
         when {
             ratio > HAND_RIGHT_THRESHOLD -> "RIGHT"
             ratio < HAND_LEFT_THRESHOLD -> "LEFT"
@@ -531,9 +549,9 @@ internal fun computeTouchMicroBiometrics(
     val tapJitterPostDownMs = if (jitterDeltas.isEmpty()) 0.0 else jitterDeltas.map { it.toDouble() }.average()
 
     return TouchMicroBiometrics(
-        avgTapPrecisionOffsetPx = avgPrecisionOffsetPx,
+        avgTapPrecisionOffsetDp = avgPrecisionOffsetDp,
         tapPrecisionStdDev = tapPrecisionStdDev,
-        avgInterTapVelocityPxPerMs = avgInterTapVelocity,
+        avgInterTapVelocityDpPerMs = avgInterTapVelocity,
         interTapVelocityStdDev = interTapVelocityStdDev,
         dominantHandSide = dominantHandSide,
         tapJitterPostDownMs = tapJitterPostDownMs,

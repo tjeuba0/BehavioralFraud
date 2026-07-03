@@ -393,10 +393,12 @@ class BehavioralCollector(private val context: Context) : DefaultLifecycleObserv
         val sensorSnapshot = sensorEvents.toList()
         val navSnapshot = navigationEvents.toList()
 
-        // Compute base + enhanced features (delegated to FeatureComputation.kt)
-        val base = computeBaseFeatures(textSnapshot, touchSnapshot, sensorSnapshot, navSnapshot, sessionStartTime, endTime)
+        // Compute base + enhanced features (delegated to FeatureComputation.kt).
+        // Schema v2: screen-length features density-normalized to dp.
+        val density = context.resources.displayMetrics.density
+        val base = computeBaseFeatures(textSnapshot, touchSnapshot, sensorSnapshot, navSnapshot, sessionStartTime, endTime, density)
         val keystroke = computeKeystrokeEnhanced(base.sortedTextEvents, base.interCharDelays, base.perFieldAvgDelay)
-        val touchEnh = computeTouchEnhanced(base.downEvents, base.moveEvents, base.touchDurations)
+        val touchEnh = computeTouchEnhanced(base.downEvents, base.moveEvents, base.touchDurations, density)
         val motion = computeMotionEnhanced(base.accelEvents)
         val nav = computeNavigationEnhanced(touchSnapshot, textSnapshot, navSnapshot, endTime)
 
@@ -419,7 +421,7 @@ class BehavioralCollector(private val context: Context) : DefaultLifecycleObserv
         // === FR-CL-13: Touch micro-biometrics (6 features, pure extractor) ===
         val touchMicro = computeTouchMicroBiometrics(
             touchEvents = touchSnapshot,
-            density = context.resources.displayMetrics.density,
+            density = density,
             touchCentroidX = touchEnh.touchCentroidX,
             screenWidthPx = screenWidthValue,
         )
@@ -522,9 +524,9 @@ class BehavioralCollector(private val context: Context) : DefaultLifecycleObserv
             rotationVectorPitchStdDev = extSensors.rotationVectorPitchStdDev,
             rotationVectorRollStdDev = extSensors.rotationVectorRollStdDev,
             // FR-CL-13 — Touch micro-biometrics
-            avgTapPrecisionOffsetPx = touchMicro.avgTapPrecisionOffsetPx,
+            avgTapPrecisionOffsetDp = touchMicro.avgTapPrecisionOffsetDp,
             tapPrecisionStdDev = touchMicro.tapPrecisionStdDev,
-            avgInterTapVelocityPxPerMs = touchMicro.avgInterTapVelocityPxPerMs,
+            avgInterTapVelocityDpPerMs = touchMicro.avgInterTapVelocityDpPerMs,
             interTapVelocityStdDev = touchMicro.interTapVelocityStdDev,
             dominantHandSide = touchMicro.dominantHandSide,
             tapJitterPostDownMs = touchMicro.tapJitterPostDownMs,

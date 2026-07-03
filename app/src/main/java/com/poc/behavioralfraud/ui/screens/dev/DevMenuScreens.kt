@@ -652,11 +652,11 @@ private fun TouchMicroBiometricsSection(
                 color = IPayTheme.colors.textNeutralPrimary,
             )
             Spacer(Modifier.height(IPayTheme.spacing.s4))
-            EventCountRowText("avgTapPrecisionOffsetPx", format3(features.avgTapPrecisionOffsetPx))
+            EventCountRowText("avgTapPrecisionOffsetDp", format3(features.avgTapPrecisionOffsetDp))
             EventCountRowText("tapPrecisionStdDev", format3(features.tapPrecisionStdDev))
             EventCountRowText(
-                "avgInterTapVelocityPxPerMs",
-                format3(features.avgInterTapVelocityPxPerMs),
+                "avgInterTapVelocityDpPerMs",
+                format3(features.avgInterTapVelocityDpPerMs),
             )
             EventCountRowText("interTapVelocityStdDev", format3(features.interTapVelocityStdDev))
             EventCountRowText("tapJitterPostDownMs", format3(features.tapJitterPostDownMs))
