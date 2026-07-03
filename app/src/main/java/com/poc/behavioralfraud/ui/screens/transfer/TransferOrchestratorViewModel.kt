@@ -17,6 +17,8 @@ import com.poc.behavioralfraud.data.model.SessionMetadata
 import com.poc.behavioralfraud.data.model.SessionType
 import com.poc.behavioralfraud.data.model.TransactionInfo
 import com.poc.behavioralfraud.data.study.RawSessionSink
+import com.poc.behavioralfraud.data.study.StudySessionConfig
+import com.poc.behavioralfraud.data.study.StudySessionSpec
 import com.poc.behavioralfraud.data.repository.ProfileRepository
 import com.poc.behavioralfraud.data.scorer.LocalScorer
 import com.poc.behavioralfraud.network.BackendClient
@@ -162,22 +164,37 @@ class TransferOrchestratorViewModel(application: Application) : AndroidViewModel
      * Caller wraps in withContext(Dispatchers.IO).
      */
     private fun runVerificationPipeline() {
-        // 1. Snapshot features then end session
+        // TASK-036 — one-shot study labels armed from the Dev Menu. Consuming
+        // clears the spec so the next session can never inherit the previous
+        // participant's labels; unarmed sessions run the production path.
+        val studySpec = StudySessionConfig.consume()
+
+        // 1. Snapshot features then end session. Study sessions ignore the
+        // device-local profile entirely — on a shared study device it belongs
+        // to whoever enrolled first, so its hesitation baseline is
+        // contamination, not context.
         val profile = profileRepo.getProfile()
         val enrollmentFeatures = profileRepo.getEnrollmentFeaturesList()
-        val features = collector.extractFeatures(profile, enrollmentFeatures)
+        val features = if (studySpec == null) {
+            collector.extractFeatures(profile, enrollmentFeatures)
+        } else {
+            collector.extractFeatures()
+        }
         if (sessionActive) {
             collector.stopSession()
             sessionActive = false
         }
-        val metadata = buildMetadata()
+        val metadata = buildMetadata(studySpec)
 
-        // 2. Silent enrollment OR verification
+        // 2. Enroll-vs-verify: production branches on local profile presence;
+        // study branches on the operator-selected sessionType.
         val txSummary = txSummary()
-        val record = if (profile == null) {
-            silentEnroll(features, metadata, txSummary)
-        } else {
-            silentVerify(features, profile, enrollmentFeatures, metadata, txSummary)
+        val record = when (selectPipelineBranch(studySpec, hasLocalProfile = profile != null)) {
+            PipelineBranch.STUDY_ENROLL -> studyEnroll(studySpec!!, features, metadata, txSummary)
+            PipelineBranch.STUDY_VERIFY -> studyVerify(studySpec!!, features, metadata, txSummary)
+            PipelineBranch.PROD_ENROLL -> silentEnroll(features, metadata, txSummary)
+            PipelineBranch.PROD_VERIFY ->
+                silentVerify(features, profile!!, enrollmentFeatures, metadata, txSummary)
         }
 
         // 3. Persist record
@@ -195,22 +212,91 @@ class TransferOrchestratorViewModel(application: Application) : AndroidViewModel
     }
 
     /**
-     * TASK-032 — session metadata attached to every backend payload. Outside a
-     * study this is a PRODUCTION-labeled session where operator == target, so
-     * the derived impostor label is false.
+     * TASK-032 — session metadata attached to every backend payload. Without a
+     * study spec this is a PRODUCTION-labeled session where operator == target,
+     * so the derived impostor label is false. With one, labels come from what
+     * the operator armed on the Study Session screen (TASK-036).
      */
-    private fun buildMetadata(): SessionMetadata = SessionMetadata(
+    private fun buildMetadata(spec: StudySessionSpec? = null): SessionMetadata = SessionMetadata(
         sessionId = collector.getSessionId(),
         schemaVersion = FEATURE_SCHEMA_VERSION,
-        sessionType = SessionType.PRODUCTION,
-        operatorId = USER_ID,
-        targetProfileUserId = USER_ID,
-        conditions = emptyList(),
+        sessionType = spec?.sessionType ?: SessionType.PRODUCTION,
+        operatorId = spec?.operatorId ?: USER_ID,
+        targetProfileUserId = spec?.targetProfileUserId ?: USER_ID,
+        conditions = spec?.conditions ?: emptyList(),
         appVersion = BuildConfig.VERSION_NAME,
         deviceModel = Build.MODEL ?: "",
         screenDensityDpi = collector.getScreenDensityDpi(),
         eventCounts = collector.getEventCounts(),
     )
+
+    /**
+     * TASK-036 — study enrollment: keyed by the target participant, straight
+     * to the backend. Never touches the device-local [ProfileRepository] —
+     * many participants share one study device, a single local profile slot
+     * is meaningless there.
+     */
+    private fun studyEnroll(
+        spec: StudySessionSpec,
+        features: BehavioralFeatures,
+        metadata: SessionMetadata,
+        txSummary: String,
+    ): ProfileRepository.VerificationRecord {
+        val reasoning = try {
+            val response = runBlockingIO {
+                backendClient.enrollSession(spec.targetProfileUserId, features, metadata)
+            }
+            "[STUDY ${spec.sessionType}] op=${spec.operatorId} target=${spec.targetProfileUserId}" +
+                " — enrollment ${response.enrollmentCount}/$MIN_BASELINE (${response.status})"
+        } catch (e: Exception) {
+            Log.w(TAG, "Study enroll failed — raw session stays in spool", e)
+            "[STUDY ${spec.sessionType}] enroll FAILED: ${e.message} — raw session spooled"
+        }
+        return ProfileRepository.VerificationRecord(
+            timestampMs = System.currentTimeMillis(),
+            riskScore = 0,
+            reasoning = reasoning,
+            txSummary = txSummary,
+            source = "study-enrollment",
+        )
+    }
+
+    /**
+     * TASK-036 — study verification against the TARGET participant's backend
+     * profile. No [LocalScorer] fallback: a locally-scored result would poison
+     * study labels, and the raw session is already spooled (TASK-035) so a
+     * backend failure loses nothing.
+     */
+    private fun studyVerify(
+        spec: StudySessionSpec,
+        features: BehavioralFeatures,
+        metadata: SessionMetadata,
+        txSummary: String,
+    ): ProfileRepository.VerificationRecord {
+        val (score, reasoning) = try {
+            val targetProfile = runBlockingIO { backendClient.getProfile(spec.targetProfileUserId) }
+            if (targetProfile == null) {
+                0 to "[STUDY ${spec.sessionType}] no backend profile for" +
+                    " ${spec.targetProfileUserId} — NOT scored, raw session spooled"
+            } else {
+                val result = runBlockingIO {
+                    backendClient.verifyTransaction(spec.targetProfileUserId, features, targetProfile, metadata)
+                }
+                result.riskScore to "[STUDY ${spec.sessionType}] op=${spec.operatorId}" +
+                    " vs ${spec.targetProfileUserId}: ${result.riskLevel} — ${result.explanation}"
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Study verify failed — raw session stays in spool", e)
+            0 to "[STUDY ${spec.sessionType}] verify FAILED: ${e.message} — raw session spooled"
+        }
+        return ProfileRepository.VerificationRecord(
+            timestampMs = System.currentTimeMillis(),
+            riskScore = score,
+            reasoning = reasoning,
+            txSummary = txSummary,
+            source = "study-verify",
+        )
+    }
 
     private fun silentEnroll(
         features: BehavioralFeatures,
@@ -359,4 +445,23 @@ sealed class TransferEvent {
     data object NavigateToSuccess : TransferEvent()
     data object ShowOverLimitSheet : TransferEvent()
     data class ShowError(val message: String) : TransferEvent()
+}
+
+/**
+ * TASK-036 — pipeline routing, extracted as a pure function so the
+ * enroll-vs-verify decision is unit-testable without Android plumbing.
+ * Production branches on local profile presence; study branches on the
+ * operator-selected sessionType (local profile is irrelevant on a shared
+ * study device).
+ */
+internal enum class PipelineBranch { STUDY_ENROLL, STUDY_VERIFY, PROD_ENROLL, PROD_VERIFY }
+
+internal fun selectPipelineBranch(
+    spec: StudySessionSpec?,
+    hasLocalProfile: Boolean,
+): PipelineBranch = when {
+    spec != null && spec.sessionType == SessionType.GENUINE_ENROLL -> PipelineBranch.STUDY_ENROLL
+    spec != null -> PipelineBranch.STUDY_VERIFY
+    !hasLocalProfile -> PipelineBranch.PROD_ENROLL
+    else -> PipelineBranch.PROD_VERIFY
 }

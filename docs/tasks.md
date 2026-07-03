@@ -17,8 +17,8 @@ Mục tiêu: mỗi behavioral session tự gán nhãn được (impostor = hệ 
 | TASK-033 | px→dp + schemaVersion=2 + đồng bộ rule engine | DONE | FeatureComputation, BehavioralModels (rename 2 field Px), LocalScorer (threshold /3.0 @ ref density 3.0), ProfileRepository (schema guard) | 032 |
 | TASK-034 | Nanos timestamp cho raw event | DONE | 4 event model + BehavioralSession (`eventTimeNanos`), collector dùng hardware timestamp / elapsedRealtimeNanos | 032 |
 | TASK-035 | Flavor `study` + raw upload + spool-to-disk | DONE | build.gradle.kts (flavors), RawSessionSink (2 source set), BackendClient.uploadRawSession (gzip), orchestrator hook, redact TransactionInfo | 032 |
-| TASK-036 | Màn Study Session (Dev Menu) | IN_PROGRESS | StudySessionConfig one-shot, StudySessionScreen, route `dev/study-session` gated STUDY_MODE, study path trong orchestrator | 032, 035 |
-| TASK-037 | Golden fixtures + parity test | TODO | `fixtures/` 3 kịch bản (normal / paste_heavy / bot_like), FixtureParityTest, README cho team AI | 033, 034 |
+| TASK-036 | Màn Study Session (Dev Menu) | DONE | StudySessionConfig one-shot, StudySessionScreen, route `dev/study-session` gated STUDY_MODE, study path trong orchestrator | 032, 035 |
+| TASK-037 | Golden fixtures + parity test | IN_PROGRESS | `fixtures/` 3 kịch bản (normal / paste_heavy / bot_like), FixtureParityTest, README cho team AI | 033, 034 |
 
 ## Phối hợp backend (ngoài repo)
 
