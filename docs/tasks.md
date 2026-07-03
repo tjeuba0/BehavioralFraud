@@ -1,0 +1,34 @@
+# Task Registry — BehavioralFraud
+
+> Registry được CLAUDE.md yêu cầu đọc đầu tiên trước mọi task. Task cũ (TASK-011..031)
+> đã hoàn thành trước khi registry này tồn tại — xem git log / `CODEBASE-SCAN-2026-07-04.md`.
+>
+> **Baseline verified 2026-07-04 @ `daa693e`**: `./gradlew test assembleDebug` → 365 test pass
+> (0 fail, 0 skip), APK build OK.
+
+## Batch hiện tại: Study Instrumentation (plan: `.agent/plan.md`)
+
+Mục tiêu: mỗi behavioral session tự gán nhãn được (impostor = hệ quả logic
+`operatorId != targetProfileUserId`) và tái tính được (raw event stream + golden fixtures).
+
+| Task | Tên | Status | Scope | Depends |
+|------|-----|--------|-------|---------|
+| TASK-032 | SessionMetadata + sessionId UUID đầy đủ + schemaVersion | IN_PROGRESS | BehavioralModels, BehavioralCollector, BackendClient, TransferOrchestratorViewModel | — |
+| TASK-033 | px→dp + schemaVersion=2 + đồng bộ rule engine | TODO | FeatureComputation, BehavioralModels (rename 2 field Px), LocalScorer (threshold /3.0 @ ref density 3.0), ProfileRepository (schema guard) | 032 |
+| TASK-034 | Nanos timestamp cho raw event | TODO | 4 event model + BehavioralSession (`eventTimeNanos`), collector dùng hardware timestamp / elapsedRealtimeNanos | 032 |
+| TASK-035 | Flavor `study` + raw upload + spool-to-disk | TODO | build.gradle.kts (flavors), RawSessionSink (2 source set), BackendClient.uploadRawSession (gzip), orchestrator hook, redact TransactionInfo | 032 |
+| TASK-036 | Màn Study Session (Dev Menu) | TODO | StudySessionConfig one-shot, StudySessionScreen, route `dev/study-session` gated STUDY_MODE, study path trong orchestrator | 032, 035 |
+| TASK-037 | Golden fixtures + parity test | TODO | `fixtures/` 3 kịch bản (normal / paste_heavy / bot_like), FixtureParityTest, README cho team AI | 033, 034 |
+
+## Phối hợp backend (ngoài repo)
+
+1. Nhận `session_id` + `metadata` trong `/profile/enroll`, `/risk/score` (TASK-032).
+2. `POST /session/{session_id}/raw` + middleware giải nén gzip request (TASK-035 — FastAPI KHÔNG tự giải nén).
+3. `risk_rule_engine.py`: threshold px→dp, khớp từng số với `LocalScoreRules` (TASK-033).
+4. Rename field: `avg_tap_precision_offset_px` → `_dp`, `avg_inter_tap_velocity_px_per_ms` → `_dp_per_ms` (TASK-033).
+
+## Task đã hoàn thành trước registry (tham khảo)
+
+TASK-011..017 (design system + Home iPay) · TASK-018..025 (transfer flow + silent pipeline +
+Dev Menu + E2E smoke) · TASK-026..031 (GPS spoof, 5 sensor mới, touch micro-biometrics,
+Session Inspector, rule engine mirror BE, E2E fraud-scenario) · FR-CL-05..16 (feature-vector engine).
