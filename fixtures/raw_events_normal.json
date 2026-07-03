@@ -1,0 +1,2265 @@
+{
+  "schema_version": 2,
+  "density": 2.75,
+  "screen_width_px": 1080,
+  "session_start_time": 1000000,
+  "session_end_time": 1033000,
+  "session_hour_of_day": 14,
+  "session_day_of_week": 3,
+  "touch_events": [
+    {
+      "timestamp": 1002000,
+      "action": 0,
+      "x": 300.0,
+      "y": 800.0,
+      "size": 0.15,
+      "touch_major": 0.3,
+      "down_time": 1002000,
+      "event_time": 1002000,
+      "event_time_nanos": 1002000000000
+    },
+    {
+      "timestamp": 1002090,
+      "action": 1,
+      "x": 300.0,
+      "y": 800.0,
+      "size": 0.15,
+      "touch_major": 0.3,
+      "down_time": 1002000,
+      "event_time": 1002090,
+      "event_time_nanos": 1002090000000
+    },
+    {
+      "timestamp": 1008000,
+      "action": 0,
+      "x": 540.0,
+      "y": 1200.0,
+      "size": 0.15,
+      "touch_major": 0.3,
+      "down_time": 1008000,
+      "event_time": 1008000,
+      "event_time_nanos": 1008000000000
+    },
+    {
+      "timestamp": 1008110,
+      "action": 1,
+      "x": 540.0,
+      "y": 1200.0,
+      "size": 0.15,
+      "touch_major": 0.3,
+      "down_time": 1008000,
+      "event_time": 1008110,
+      "event_time_nanos": 1008110000000
+    },
+    {
+      "timestamp": 1015500,
+      "action": 0,
+      "x": 700.0,
+      "y": 950.0,
+      "size": 0.15,
+      "touch_major": 0.3,
+      "down_time": 1015500,
+      "event_time": 1015500,
+      "event_time_nanos": 1015500000000
+    },
+    {
+      "timestamp": 1015580,
+      "action": 1,
+      "x": 700.0,
+      "y": 950.0,
+      "size": 0.15,
+      "touch_major": 0.3,
+      "down_time": 1015500,
+      "event_time": 1015580,
+      "event_time_nanos": 1015580000000
+    },
+    {
+      "timestamp": 1020000,
+      "action": 0,
+      "x": 350.0,
+      "y": 1600.0,
+      "size": 0.15,
+      "touch_major": 0.3,
+      "down_time": 1020000,
+      "event_time": 1020000,
+      "event_time_nanos": 1020000000000
+    },
+    {
+      "timestamp": 1020090,
+      "action": 1,
+      "x": 350.0,
+      "y": 1600.0,
+      "size": 0.15,
+      "touch_major": 0.3,
+      "down_time": 1020000,
+      "event_time": 1020090,
+      "event_time_nanos": 1020090000000
+    },
+    {
+      "timestamp": 1025500,
+      "action": 0,
+      "x": 620.0,
+      "y": 700.0,
+      "size": 0.15,
+      "touch_major": 0.3,
+      "down_time": 1025500,
+      "event_time": 1025500,
+      "event_time_nanos": 1025500000000
+    },
+    {
+      "timestamp": 1025620,
+      "action": 1,
+      "x": 620.0,
+      "y": 700.0,
+      "size": 0.15,
+      "touch_major": 0.3,
+      "down_time": 1025500,
+      "event_time": 1025620,
+      "event_time_nanos": 1025620000000
+    },
+    {
+      "timestamp": 1031000,
+      "action": 0,
+      "x": 480.0,
+      "y": 1900.0,
+      "size": 0.15,
+      "touch_major": 0.3,
+      "down_time": 1031000,
+      "event_time": 1031000,
+      "event_time_nanos": 1031000000000
+    },
+    {
+      "timestamp": 1031090,
+      "action": 1,
+      "x": 480.0,
+      "y": 1900.0,
+      "size": 0.15,
+      "touch_major": 0.3,
+      "down_time": 1031000,
+      "event_time": 1031090,
+      "event_time_nanos": 1031090000000
+    },
+    {
+      "timestamp": 1011000,
+      "action": 2,
+      "x": 540.0,
+      "y": 1500.0,
+      "size": 0.12,
+      "touch_major": 0.25,
+      "down_time": 1011000,
+      "event_time": 1011000,
+      "event_time_nanos": 1011000000000
+    },
+    {
+      "timestamp": 1011020,
+      "action": 2,
+      "x": 540.0,
+      "y": 1470.0,
+      "size": 0.12,
+      "touch_major": 0.25,
+      "down_time": 1011000,
+      "event_time": 1011020,
+      "event_time_nanos": 1011020000000
+    },
+    {
+      "timestamp": 1011040,
+      "action": 2,
+      "x": 540.0,
+      "y": 1440.0,
+      "size": 0.12,
+      "touch_major": 0.25,
+      "down_time": 1011000,
+      "event_time": 1011040,
+      "event_time_nanos": 1011040000000
+    },
+    {
+      "timestamp": 1011060,
+      "action": 2,
+      "x": 540.0,
+      "y": 1410.0,
+      "size": 0.12,
+      "touch_major": 0.25,
+      "down_time": 1011000,
+      "event_time": 1011060,
+      "event_time_nanos": 1011060000000
+    },
+    {
+      "timestamp": 1011080,
+      "action": 2,
+      "x": 540.0,
+      "y": 1380.0,
+      "size": 0.12,
+      "touch_major": 0.25,
+      "down_time": 1011000,
+      "event_time": 1011080,
+      "event_time_nanos": 1011080000000
+    },
+    {
+      "timestamp": 1022000,
+      "action": 2,
+      "x": 500.0,
+      "y": 1700.0,
+      "size": 0.12,
+      "touch_major": 0.25,
+      "down_time": 1022000,
+      "event_time": 1022000,
+      "event_time_nanos": 1022000000000
+    },
+    {
+      "timestamp": 1022020,
+      "action": 2,
+      "x": 500.0,
+      "y": 1675.0,
+      "size": 0.12,
+      "touch_major": 0.25,
+      "down_time": 1022000,
+      "event_time": 1022020,
+      "event_time_nanos": 1022020000000
+    },
+    {
+      "timestamp": 1022040,
+      "action": 2,
+      "x": 500.0,
+      "y": 1650.0,
+      "size": 0.12,
+      "touch_major": 0.25,
+      "down_time": 1022000,
+      "event_time": 1022040,
+      "event_time_nanos": 1022040000000
+    },
+    {
+      "timestamp": 1022060,
+      "action": 2,
+      "x": 500.0,
+      "y": 1625.0,
+      "size": 0.12,
+      "touch_major": 0.25,
+      "down_time": 1022000,
+      "event_time": 1022060,
+      "event_time_nanos": 1022060000000
+    },
+    {
+      "timestamp": 1022080,
+      "action": 2,
+      "x": 500.0,
+      "y": 1600.0,
+      "size": 0.12,
+      "touch_major": 0.25,
+      "down_time": 1022000,
+      "event_time": 1022080,
+      "event_time_nanos": 1022080000000
+    }
+  ],
+  "text_change_events": [
+    {
+      "timestamp": 1002500,
+      "field_name": "accountNumber",
+      "previous_length": 0,
+      "new_length": 1,
+      "length_delta": 1,
+      "is_paste": false,
+      "is_deletion": false,
+      "event_time_nanos": 1002500000000
+    },
+    {
+      "timestamp": 1002650,
+      "field_name": "accountNumber",
+      "previous_length": 1,
+      "new_length": 2,
+      "length_delta": 1,
+      "is_paste": false,
+      "is_deletion": false,
+      "event_time_nanos": 1002650000000
+    },
+    {
+      "timestamp": 1002830,
+      "field_name": "accountNumber",
+      "previous_length": 2,
+      "new_length": 3,
+      "length_delta": 1,
+      "is_paste": false,
+      "is_deletion": false,
+      "event_time_nanos": 1002830000000
+    },
+    {
+      "timestamp": 1002950,
+      "field_name": "accountNumber",
+      "previous_length": 3,
+      "new_length": 4,
+      "length_delta": 1,
+      "is_paste": false,
+      "is_deletion": false,
+      "event_time_nanos": 1002950000000
+    },
+    {
+      "timestamp": 1003150,
+      "field_name": "accountNumber",
+      "previous_length": 4,
+      "new_length": 5,
+      "length_delta": 1,
+      "is_paste": false,
+      "is_deletion": false,
+      "event_time_nanos": 1003150000000
+    },
+    {
+      "timestamp": 1003310,
+      "field_name": "accountNumber",
+      "previous_length": 5,
+      "new_length": 6,
+      "length_delta": 1,
+      "is_paste": false,
+      "is_deletion": false,
+      "event_time_nanos": 1003310000000
+    },
+    {
+      "timestamp": 1003450,
+      "field_name": "accountNumber",
+      "previous_length": 6,
+      "new_length": 7,
+      "length_delta": 1,
+      "is_paste": false,
+      "is_deletion": false,
+      "event_time_nanos": 1003450000000
+    },
+    {
+      "timestamp": 1003620,
+      "field_name": "accountNumber",
+      "previous_length": 7,
+      "new_length": 8,
+      "length_delta": 1,
+      "is_paste": false,
+      "is_deletion": false,
+      "event_time_nanos": 1003620000000
+    },
+    {
+      "timestamp": 1003750,
+      "field_name": "accountNumber",
+      "previous_length": 8,
+      "new_length": 9,
+      "length_delta": 1,
+      "is_paste": false,
+      "is_deletion": false,
+      "event_time_nanos": 1003750000000
+    },
+    {
+      "timestamp": 1003940,
+      "field_name": "accountNumber",
+      "previous_length": 9,
+      "new_length": 10,
+      "length_delta": 1,
+      "is_paste": false,
+      "is_deletion": false,
+      "event_time_nanos": 1003940000000
+    },
+    {
+      "timestamp": 1016000,
+      "field_name": "amount",
+      "previous_length": 0,
+      "new_length": 1,
+      "length_delta": 1,
+      "is_paste": false,
+      "is_deletion": false,
+      "event_time_nanos": 1016000000000
+    },
+    {
+      "timestamp": 1016100,
+      "field_name": "amount",
+      "previous_length": 1,
+      "new_length": 2,
+      "length_delta": 1,
+      "is_paste": false,
+      "is_deletion": false,
+      "event_time_nanos": 1016100000000
+    },
+    {
+      "timestamp": 1016210,
+      "field_name": "amount",
+      "previous_length": 2,
+      "new_length": 3,
+      "length_delta": 1,
+      "is_paste": false,
+      "is_deletion": false,
+      "event_time_nanos": 1016210000000
+    },
+    {
+      "timestamp": 1016330,
+      "field_name": "amount",
+      "previous_length": 3,
+      "new_length": 4,
+      "length_delta": 1,
+      "is_paste": false,
+      "is_deletion": false,
+      "event_time_nanos": 1016330000000
+    },
+    {
+      "timestamp": 1016435,
+      "field_name": "amount",
+      "previous_length": 4,
+      "new_length": 5,
+      "length_delta": 1,
+      "is_paste": false,
+      "is_deletion": false,
+      "event_time_nanos": 1016435000000
+    },
+    {
+      "timestamp": 1016550,
+      "field_name": "amount",
+      "previous_length": 5,
+      "new_length": 6,
+      "length_delta": 1,
+      "is_paste": false,
+      "is_deletion": false,
+      "event_time_nanos": 1016550000000
+    },
+    {
+      "timestamp": 1026000,
+      "field_name": "note",
+      "previous_length": 0,
+      "new_length": 1,
+      "length_delta": 1,
+      "is_paste": false,
+      "is_deletion": false,
+      "event_time_nanos": 1026000000000
+    },
+    {
+      "timestamp": 1026200,
+      "field_name": "note",
+      "previous_length": 1,
+      "new_length": 2,
+      "length_delta": 1,
+      "is_paste": false,
+      "is_deletion": false,
+      "event_time_nanos": 1026200000000
+    },
+    {
+      "timestamp": 1026380,
+      "field_name": "note",
+      "previous_length": 2,
+      "new_length": 3,
+      "length_delta": 1,
+      "is_paste": false,
+      "is_deletion": false,
+      "event_time_nanos": 1026380000000
+    },
+    {
+      "timestamp": 1026600,
+      "field_name": "note",
+      "previous_length": 3,
+      "new_length": 4,
+      "length_delta": 1,
+      "is_paste": false,
+      "is_deletion": false,
+      "event_time_nanos": 1026600000000
+    },
+    {
+      "timestamp": 1026760,
+      "field_name": "note",
+      "previous_length": 4,
+      "new_length": 5,
+      "length_delta": 1,
+      "is_paste": false,
+      "is_deletion": false,
+      "event_time_nanos": 1026760000000
+    },
+    {
+      "timestamp": 1027000,
+      "field_name": "note",
+      "previous_length": 5,
+      "new_length": 6,
+      "length_delta": 1,
+      "is_paste": false,
+      "is_deletion": false,
+      "event_time_nanos": 1027000000000
+    },
+    {
+      "timestamp": 1027170,
+      "field_name": "note",
+      "previous_length": 6,
+      "new_length": 7,
+      "length_delta": 1,
+      "is_paste": false,
+      "is_deletion": false,
+      "event_time_nanos": 1027170000000
+    },
+    {
+      "timestamp": 1027380,
+      "field_name": "note",
+      "previous_length": 7,
+      "new_length": 8,
+      "length_delta": 1,
+      "is_paste": false,
+      "is_deletion": false,
+      "event_time_nanos": 1027380000000
+    },
+    {
+      "timestamp": 1029000,
+      "field_name": "note",
+      "previous_length": 8,
+      "new_length": 7,
+      "length_delta": -1,
+      "is_paste": false,
+      "is_deletion": true,
+      "event_time_nanos": 1029000000000
+    },
+    {
+      "timestamp": 1029400,
+      "field_name": "note",
+      "previous_length": 7,
+      "new_length": 8,
+      "length_delta": 1,
+      "is_paste": false,
+      "is_deletion": false,
+      "event_time_nanos": 1029400000000
+    }
+  ],
+  "sensor_events": [
+    {
+      "timestamp": 1001000,
+      "type": "accelerometer",
+      "x": -0.1,
+      "y": 9.65,
+      "z": -0.3,
+      "event_time_nanos": 1001000000000
+    },
+    {
+      "timestamp": 1001000,
+      "type": "gyroscope",
+      "x": -0.01,
+      "y": -0.008,
+      "z": -0.012,
+      "event_time_nanos": 1001000000000
+    },
+    {
+      "timestamp": 1001000,
+      "type": "magnetometer",
+      "x": 22.0,
+      "y": -14.0,
+      "z": 41.0,
+      "event_time_nanos": 1001000000000
+    },
+    {
+      "timestamp": 1001000,
+      "type": "linear_acceleration",
+      "x": -0.05,
+      "y": -0.04,
+      "z": -0.06,
+      "event_time_nanos": 1001000000000
+    },
+    {
+      "timestamp": 1001000,
+      "type": "rotation_vector",
+      "x": 0.3,
+      "y": 0.1,
+      "z": 1.5,
+      "event_time_nanos": 1001000000000
+    },
+    {
+      "timestamp": 1001025,
+      "type": "accelerometer",
+      "x": 0.0,
+      "y": 9.7,
+      "z": 0.0,
+      "event_time_nanos": 1001025000000
+    },
+    {
+      "timestamp": 1001025,
+      "type": "gyroscope",
+      "x": 0.0,
+      "y": 0.0,
+      "z": -0.006,
+      "event_time_nanos": 1001025000000
+    },
+    {
+      "timestamp": 1001025,
+      "type": "magnetometer",
+      "x": 22.4,
+      "y": -13.7,
+      "z": 41.2,
+      "event_time_nanos": 1001025000000
+    },
+    {
+      "timestamp": 1001025,
+      "type": "linear_acceleration",
+      "x": 0.0,
+      "y": 0.0,
+      "z": -0.03,
+      "event_time_nanos": 1001025000000
+    },
+    {
+      "timestamp": 1001025,
+      "type": "rotation_vector",
+      "x": 0.31,
+      "y": 0.108,
+      "z": 1.5,
+      "event_time_nanos": 1001025000000
+    },
+    {
+      "timestamp": 1001050,
+      "type": "accelerometer",
+      "x": 0.1,
+      "y": 9.75,
+      "z": 0.3,
+      "event_time_nanos": 1001050000000
+    },
+    {
+      "timestamp": 1001050,
+      "type": "gyroscope",
+      "x": 0.01,
+      "y": 0.008,
+      "z": 0.0,
+      "event_time_nanos": 1001050000000
+    },
+    {
+      "timestamp": 1001050,
+      "type": "magnetometer",
+      "x": 22.8,
+      "y": -13.4,
+      "z": 41.4,
+      "event_time_nanos": 1001050000000
+    },
+    {
+      "timestamp": 1001050,
+      "type": "linear_acceleration",
+      "x": 0.05,
+      "y": 0.04,
+      "z": 0.0,
+      "event_time_nanos": 1001050000000
+    },
+    {
+      "timestamp": 1001050,
+      "type": "rotation_vector",
+      "x": 0.32000002,
+      "y": 0.116000004,
+      "z": 1.5,
+      "event_time_nanos": 1001050000000
+    },
+    {
+      "timestamp": 1001075,
+      "type": "accelerometer",
+      "x": -0.1,
+      "y": 9.8,
+      "z": 0.6,
+      "event_time_nanos": 1001075000000
+    },
+    {
+      "timestamp": 1001075,
+      "type": "gyroscope",
+      "x": -0.01,
+      "y": 0.016,
+      "z": 0.006,
+      "event_time_nanos": 1001075000000
+    },
+    {
+      "timestamp": 1001075,
+      "type": "magnetometer",
+      "x": 22.0,
+      "y": -13.1,
+      "z": 41.6,
+      "event_time_nanos": 1001075000000
+    },
+    {
+      "timestamp": 1001075,
+      "type": "linear_acceleration",
+      "x": -0.05,
+      "y": 0.08,
+      "z": 0.03,
+      "event_time_nanos": 1001075000000
+    },
+    {
+      "timestamp": 1001075,
+      "type": "rotation_vector",
+      "x": 0.3,
+      "y": 0.124,
+      "z": 1.5,
+      "event_time_nanos": 1001075000000
+    },
+    {
+      "timestamp": 1001100,
+      "type": "accelerometer",
+      "x": 0.0,
+      "y": 9.85,
+      "z": -0.3,
+      "event_time_nanos": 1001100000000
+    },
+    {
+      "timestamp": 1001100,
+      "type": "gyroscope",
+      "x": 0.0,
+      "y": -0.008,
+      "z": 0.012,
+      "event_time_nanos": 1001100000000
+    },
+    {
+      "timestamp": 1001100,
+      "type": "magnetometer",
+      "x": 22.4,
+      "y": -14.0,
+      "z": 41.8,
+      "event_time_nanos": 1001100000000
+    },
+    {
+      "timestamp": 1001100,
+      "type": "linear_acceleration",
+      "x": 0.0,
+      "y": -0.04,
+      "z": 0.06,
+      "event_time_nanos": 1001100000000
+    },
+    {
+      "timestamp": 1001100,
+      "type": "rotation_vector",
+      "x": 0.31,
+      "y": 0.1,
+      "z": 1.5,
+      "event_time_nanos": 1001100000000
+    },
+    {
+      "timestamp": 1001125,
+      "type": "accelerometer",
+      "x": 0.1,
+      "y": 9.65,
+      "z": 0.0,
+      "event_time_nanos": 1001125000000
+    },
+    {
+      "timestamp": 1001125,
+      "type": "gyroscope",
+      "x": 0.01,
+      "y": 0.0,
+      "z": -0.012,
+      "event_time_nanos": 1001125000000
+    },
+    {
+      "timestamp": 1001125,
+      "type": "magnetometer",
+      "x": 22.8,
+      "y": -13.7,
+      "z": 41.0,
+      "event_time_nanos": 1001125000000
+    },
+    {
+      "timestamp": 1001125,
+      "type": "linear_acceleration",
+      "x": 0.05,
+      "y": 0.0,
+      "z": -0.06,
+      "event_time_nanos": 1001125000000
+    },
+    {
+      "timestamp": 1001125,
+      "type": "rotation_vector",
+      "x": 0.32000002,
+      "y": 0.108,
+      "z": 1.5,
+      "event_time_nanos": 1001125000000
+    },
+    {
+      "timestamp": 1001150,
+      "type": "accelerometer",
+      "x": -0.1,
+      "y": 9.7,
+      "z": 0.3,
+      "event_time_nanos": 1001150000000
+    },
+    {
+      "timestamp": 1001150,
+      "type": "gyroscope",
+      "x": -0.01,
+      "y": 0.008,
+      "z": -0.006,
+      "event_time_nanos": 1001150000000
+    },
+    {
+      "timestamp": 1001150,
+      "type": "magnetometer",
+      "x": 22.0,
+      "y": -13.4,
+      "z": 41.2,
+      "event_time_nanos": 1001150000000
+    },
+    {
+      "timestamp": 1001150,
+      "type": "linear_acceleration",
+      "x": -0.05,
+      "y": 0.04,
+      "z": -0.03,
+      "event_time_nanos": 1001150000000
+    },
+    {
+      "timestamp": 1001150,
+      "type": "rotation_vector",
+      "x": 0.3,
+      "y": 0.116000004,
+      "z": 1.5,
+      "event_time_nanos": 1001150000000
+    },
+    {
+      "timestamp": 1001175,
+      "type": "accelerometer",
+      "x": 0.0,
+      "y": 9.75,
+      "z": 0.6,
+      "event_time_nanos": 1001175000000
+    },
+    {
+      "timestamp": 1001175,
+      "type": "gyroscope",
+      "x": 0.0,
+      "y": 0.016,
+      "z": 0.0,
+      "event_time_nanos": 1001175000000
+    },
+    {
+      "timestamp": 1001175,
+      "type": "magnetometer",
+      "x": 22.4,
+      "y": -13.1,
+      "z": 41.4,
+      "event_time_nanos": 1001175000000
+    },
+    {
+      "timestamp": 1001175,
+      "type": "linear_acceleration",
+      "x": 0.0,
+      "y": 0.08,
+      "z": 0.0,
+      "event_time_nanos": 1001175000000
+    },
+    {
+      "timestamp": 1001175,
+      "type": "rotation_vector",
+      "x": 0.31,
+      "y": 0.124,
+      "z": 1.5,
+      "event_time_nanos": 1001175000000
+    },
+    {
+      "timestamp": 1001200,
+      "type": "accelerometer",
+      "x": 0.1,
+      "y": 9.8,
+      "z": -0.3,
+      "event_time_nanos": 1001200000000
+    },
+    {
+      "timestamp": 1001200,
+      "type": "gyroscope",
+      "x": 0.01,
+      "y": -0.008,
+      "z": 0.006,
+      "event_time_nanos": 1001200000000
+    },
+    {
+      "timestamp": 1001200,
+      "type": "magnetometer",
+      "x": 22.8,
+      "y": -14.0,
+      "z": 41.6,
+      "event_time_nanos": 1001200000000
+    },
+    {
+      "timestamp": 1001200,
+      "type": "linear_acceleration",
+      "x": 0.05,
+      "y": -0.04,
+      "z": 0.03,
+      "event_time_nanos": 1001200000000
+    },
+    {
+      "timestamp": 1001200,
+      "type": "rotation_vector",
+      "x": 0.32000002,
+      "y": 0.1,
+      "z": 1.5,
+      "event_time_nanos": 1001200000000
+    },
+    {
+      "timestamp": 1001225,
+      "type": "accelerometer",
+      "x": -0.1,
+      "y": 9.85,
+      "z": 0.0,
+      "event_time_nanos": 1001225000000
+    },
+    {
+      "timestamp": 1001225,
+      "type": "gyroscope",
+      "x": -0.01,
+      "y": 0.0,
+      "z": 0.012,
+      "event_time_nanos": 1001225000000
+    },
+    {
+      "timestamp": 1001225,
+      "type": "magnetometer",
+      "x": 22.0,
+      "y": -13.7,
+      "z": 41.8,
+      "event_time_nanos": 1001225000000
+    },
+    {
+      "timestamp": 1001225,
+      "type": "linear_acceleration",
+      "x": -0.05,
+      "y": 0.0,
+      "z": 0.06,
+      "event_time_nanos": 1001225000000
+    },
+    {
+      "timestamp": 1001225,
+      "type": "rotation_vector",
+      "x": 0.3,
+      "y": 0.108,
+      "z": 1.5,
+      "event_time_nanos": 1001225000000
+    },
+    {
+      "timestamp": 1001250,
+      "type": "accelerometer",
+      "x": 0.0,
+      "y": 9.65,
+      "z": 0.3,
+      "event_time_nanos": 1001250000000
+    },
+    {
+      "timestamp": 1001250,
+      "type": "gyroscope",
+      "x": 0.0,
+      "y": 0.008,
+      "z": -0.012,
+      "event_time_nanos": 1001250000000
+    },
+    {
+      "timestamp": 1001250,
+      "type": "magnetometer",
+      "x": 22.4,
+      "y": -13.4,
+      "z": 41.0,
+      "event_time_nanos": 1001250000000
+    },
+    {
+      "timestamp": 1001250,
+      "type": "linear_acceleration",
+      "x": 0.0,
+      "y": 0.04,
+      "z": -0.06,
+      "event_time_nanos": 1001250000000
+    },
+    {
+      "timestamp": 1001250,
+      "type": "rotation_vector",
+      "x": 0.31,
+      "y": 0.116000004,
+      "z": 1.5,
+      "event_time_nanos": 1001250000000
+    },
+    {
+      "timestamp": 1001275,
+      "type": "accelerometer",
+      "x": 0.1,
+      "y": 9.7,
+      "z": 0.6,
+      "event_time_nanos": 1001275000000
+    },
+    {
+      "timestamp": 1001275,
+      "type": "gyroscope",
+      "x": 0.01,
+      "y": 0.016,
+      "z": -0.006,
+      "event_time_nanos": 1001275000000
+    },
+    {
+      "timestamp": 1001275,
+      "type": "magnetometer",
+      "x": 22.8,
+      "y": -13.1,
+      "z": 41.2,
+      "event_time_nanos": 1001275000000
+    },
+    {
+      "timestamp": 1001275,
+      "type": "linear_acceleration",
+      "x": 0.05,
+      "y": 0.08,
+      "z": -0.03,
+      "event_time_nanos": 1001275000000
+    },
+    {
+      "timestamp": 1001275,
+      "type": "rotation_vector",
+      "x": 0.32000002,
+      "y": 0.124,
+      "z": 1.5,
+      "event_time_nanos": 1001275000000
+    },
+    {
+      "timestamp": 1001300,
+      "type": "accelerometer",
+      "x": -0.1,
+      "y": 9.75,
+      "z": -0.3,
+      "event_time_nanos": 1001300000000
+    },
+    {
+      "timestamp": 1001300,
+      "type": "gyroscope",
+      "x": -0.01,
+      "y": -0.008,
+      "z": 0.0,
+      "event_time_nanos": 1001300000000
+    },
+    {
+      "timestamp": 1001300,
+      "type": "magnetometer",
+      "x": 22.0,
+      "y": -14.0,
+      "z": 41.4,
+      "event_time_nanos": 1001300000000
+    },
+    {
+      "timestamp": 1001300,
+      "type": "linear_acceleration",
+      "x": -0.05,
+      "y": -0.04,
+      "z": 0.0,
+      "event_time_nanos": 1001300000000
+    },
+    {
+      "timestamp": 1001300,
+      "type": "rotation_vector",
+      "x": 0.3,
+      "y": 0.1,
+      "z": 1.5,
+      "event_time_nanos": 1001300000000
+    },
+    {
+      "timestamp": 1001325,
+      "type": "accelerometer",
+      "x": 0.0,
+      "y": 9.8,
+      "z": 0.0,
+      "event_time_nanos": 1001325000000
+    },
+    {
+      "timestamp": 1001325,
+      "type": "gyroscope",
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.006,
+      "event_time_nanos": 1001325000000
+    },
+    {
+      "timestamp": 1001325,
+      "type": "magnetometer",
+      "x": 22.4,
+      "y": -13.7,
+      "z": 41.6,
+      "event_time_nanos": 1001325000000
+    },
+    {
+      "timestamp": 1001325,
+      "type": "linear_acceleration",
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.03,
+      "event_time_nanos": 1001325000000
+    },
+    {
+      "timestamp": 1001325,
+      "type": "rotation_vector",
+      "x": 0.31,
+      "y": 0.108,
+      "z": 1.5,
+      "event_time_nanos": 1001325000000
+    },
+    {
+      "timestamp": 1001350,
+      "type": "accelerometer",
+      "x": 0.1,
+      "y": 9.85,
+      "z": 0.3,
+      "event_time_nanos": 1001350000000
+    },
+    {
+      "timestamp": 1001350,
+      "type": "gyroscope",
+      "x": 0.01,
+      "y": 0.008,
+      "z": 0.012,
+      "event_time_nanos": 1001350000000
+    },
+    {
+      "timestamp": 1001350,
+      "type": "magnetometer",
+      "x": 22.8,
+      "y": -13.4,
+      "z": 41.8,
+      "event_time_nanos": 1001350000000
+    },
+    {
+      "timestamp": 1001350,
+      "type": "linear_acceleration",
+      "x": 0.05,
+      "y": 0.04,
+      "z": 0.06,
+      "event_time_nanos": 1001350000000
+    },
+    {
+      "timestamp": 1001350,
+      "type": "rotation_vector",
+      "x": 0.32000002,
+      "y": 0.116000004,
+      "z": 1.5,
+      "event_time_nanos": 1001350000000
+    },
+    {
+      "timestamp": 1001375,
+      "type": "accelerometer",
+      "x": -0.1,
+      "y": 9.65,
+      "z": 0.6,
+      "event_time_nanos": 1001375000000
+    },
+    {
+      "timestamp": 1001375,
+      "type": "gyroscope",
+      "x": -0.01,
+      "y": 0.016,
+      "z": -0.012,
+      "event_time_nanos": 1001375000000
+    },
+    {
+      "timestamp": 1001375,
+      "type": "magnetometer",
+      "x": 22.0,
+      "y": -13.1,
+      "z": 41.0,
+      "event_time_nanos": 1001375000000
+    },
+    {
+      "timestamp": 1001375,
+      "type": "linear_acceleration",
+      "x": -0.05,
+      "y": 0.08,
+      "z": -0.06,
+      "event_time_nanos": 1001375000000
+    },
+    {
+      "timestamp": 1001375,
+      "type": "rotation_vector",
+      "x": 0.3,
+      "y": 0.124,
+      "z": 1.5,
+      "event_time_nanos": 1001375000000
+    },
+    {
+      "timestamp": 1001400,
+      "type": "accelerometer",
+      "x": 0.0,
+      "y": 9.7,
+      "z": -0.3,
+      "event_time_nanos": 1001400000000
+    },
+    {
+      "timestamp": 1001400,
+      "type": "gyroscope",
+      "x": 0.0,
+      "y": -0.008,
+      "z": -0.006,
+      "event_time_nanos": 1001400000000
+    },
+    {
+      "timestamp": 1001400,
+      "type": "magnetometer",
+      "x": 22.4,
+      "y": -14.0,
+      "z": 41.2,
+      "event_time_nanos": 1001400000000
+    },
+    {
+      "timestamp": 1001400,
+      "type": "linear_acceleration",
+      "x": 0.0,
+      "y": -0.04,
+      "z": -0.03,
+      "event_time_nanos": 1001400000000
+    },
+    {
+      "timestamp": 1001400,
+      "type": "rotation_vector",
+      "x": 0.31,
+      "y": 0.1,
+      "z": 1.5,
+      "event_time_nanos": 1001400000000
+    },
+    {
+      "timestamp": 1001425,
+      "type": "accelerometer",
+      "x": 0.1,
+      "y": 9.75,
+      "z": 0.0,
+      "event_time_nanos": 1001425000000
+    },
+    {
+      "timestamp": 1001425,
+      "type": "gyroscope",
+      "x": 0.01,
+      "y": 0.0,
+      "z": 0.0,
+      "event_time_nanos": 1001425000000
+    },
+    {
+      "timestamp": 1001425,
+      "type": "magnetometer",
+      "x": 22.8,
+      "y": -13.7,
+      "z": 41.4,
+      "event_time_nanos": 1001425000000
+    },
+    {
+      "timestamp": 1001425,
+      "type": "linear_acceleration",
+      "x": 0.05,
+      "y": 0.0,
+      "z": 0.0,
+      "event_time_nanos": 1001425000000
+    },
+    {
+      "timestamp": 1001425,
+      "type": "rotation_vector",
+      "x": 0.32000002,
+      "y": 0.108,
+      "z": 1.5,
+      "event_time_nanos": 1001425000000
+    },
+    {
+      "timestamp": 1001450,
+      "type": "accelerometer",
+      "x": -0.1,
+      "y": 9.8,
+      "z": 0.3,
+      "event_time_nanos": 1001450000000
+    },
+    {
+      "timestamp": 1001450,
+      "type": "gyroscope",
+      "x": -0.01,
+      "y": 0.008,
+      "z": 0.006,
+      "event_time_nanos": 1001450000000
+    },
+    {
+      "timestamp": 1001450,
+      "type": "magnetometer",
+      "x": 22.0,
+      "y": -13.4,
+      "z": 41.6,
+      "event_time_nanos": 1001450000000
+    },
+    {
+      "timestamp": 1001450,
+      "type": "linear_acceleration",
+      "x": -0.05,
+      "y": 0.04,
+      "z": 0.03,
+      "event_time_nanos": 1001450000000
+    },
+    {
+      "timestamp": 1001450,
+      "type": "rotation_vector",
+      "x": 0.3,
+      "y": 0.116000004,
+      "z": 1.5,
+      "event_time_nanos": 1001450000000
+    },
+    {
+      "timestamp": 1001475,
+      "type": "accelerometer",
+      "x": 0.0,
+      "y": 9.85,
+      "z": 0.6,
+      "event_time_nanos": 1001475000000
+    },
+    {
+      "timestamp": 1001475,
+      "type": "gyroscope",
+      "x": 0.0,
+      "y": 0.016,
+      "z": 0.012,
+      "event_time_nanos": 1001475000000
+    },
+    {
+      "timestamp": 1001475,
+      "type": "magnetometer",
+      "x": 22.4,
+      "y": -13.1,
+      "z": 41.8,
+      "event_time_nanos": 1001475000000
+    },
+    {
+      "timestamp": 1001475,
+      "type": "linear_acceleration",
+      "x": 0.0,
+      "y": 0.08,
+      "z": 0.06,
+      "event_time_nanos": 1001475000000
+    },
+    {
+      "timestamp": 1001475,
+      "type": "rotation_vector",
+      "x": 0.31,
+      "y": 0.124,
+      "z": 1.5,
+      "event_time_nanos": 1001475000000
+    },
+    {
+      "timestamp": 1001500,
+      "type": "accelerometer",
+      "x": 0.1,
+      "y": 9.65,
+      "z": -0.3,
+      "event_time_nanos": 1001500000000
+    },
+    {
+      "timestamp": 1001500,
+      "type": "gyroscope",
+      "x": 0.01,
+      "y": -0.008,
+      "z": -0.012,
+      "event_time_nanos": 1001500000000
+    },
+    {
+      "timestamp": 1001500,
+      "type": "magnetometer",
+      "x": 22.8,
+      "y": -14.0,
+      "z": 41.0,
+      "event_time_nanos": 1001500000000
+    },
+    {
+      "timestamp": 1001500,
+      "type": "linear_acceleration",
+      "x": 0.05,
+      "y": -0.04,
+      "z": -0.06,
+      "event_time_nanos": 1001500000000
+    },
+    {
+      "timestamp": 1001500,
+      "type": "rotation_vector",
+      "x": 0.32000002,
+      "y": 0.1,
+      "z": 1.5,
+      "event_time_nanos": 1001500000000
+    },
+    {
+      "timestamp": 1001525,
+      "type": "accelerometer",
+      "x": -0.1,
+      "y": 9.7,
+      "z": 0.0,
+      "event_time_nanos": 1001525000000
+    },
+    {
+      "timestamp": 1001525,
+      "type": "gyroscope",
+      "x": -0.01,
+      "y": 0.0,
+      "z": -0.006,
+      "event_time_nanos": 1001525000000
+    },
+    {
+      "timestamp": 1001525,
+      "type": "magnetometer",
+      "x": 22.0,
+      "y": -13.7,
+      "z": 41.2,
+      "event_time_nanos": 1001525000000
+    },
+    {
+      "timestamp": 1001525,
+      "type": "linear_acceleration",
+      "x": -0.05,
+      "y": 0.0,
+      "z": -0.03,
+      "event_time_nanos": 1001525000000
+    },
+    {
+      "timestamp": 1001525,
+      "type": "rotation_vector",
+      "x": 0.3,
+      "y": 0.108,
+      "z": 1.5,
+      "event_time_nanos": 1001525000000
+    },
+    {
+      "timestamp": 1001550,
+      "type": "accelerometer",
+      "x": 0.0,
+      "y": 9.75,
+      "z": 0.3,
+      "event_time_nanos": 1001550000000
+    },
+    {
+      "timestamp": 1001550,
+      "type": "gyroscope",
+      "x": 0.0,
+      "y": 0.008,
+      "z": 0.0,
+      "event_time_nanos": 1001550000000
+    },
+    {
+      "timestamp": 1001550,
+      "type": "magnetometer",
+      "x": 22.4,
+      "y": -13.4,
+      "z": 41.4,
+      "event_time_nanos": 1001550000000
+    },
+    {
+      "timestamp": 1001550,
+      "type": "linear_acceleration",
+      "x": 0.0,
+      "y": 0.04,
+      "z": 0.0,
+      "event_time_nanos": 1001550000000
+    },
+    {
+      "timestamp": 1001550,
+      "type": "rotation_vector",
+      "x": 0.31,
+      "y": 0.116000004,
+      "z": 1.5,
+      "event_time_nanos": 1001550000000
+    },
+    {
+      "timestamp": 1001575,
+      "type": "accelerometer",
+      "x": 0.1,
+      "y": 9.8,
+      "z": 0.6,
+      "event_time_nanos": 1001575000000
+    },
+    {
+      "timestamp": 1001575,
+      "type": "gyroscope",
+      "x": 0.01,
+      "y": 0.016,
+      "z": 0.006,
+      "event_time_nanos": 1001575000000
+    },
+    {
+      "timestamp": 1001575,
+      "type": "magnetometer",
+      "x": 22.8,
+      "y": -13.1,
+      "z": 41.6,
+      "event_time_nanos": 1001575000000
+    },
+    {
+      "timestamp": 1001575,
+      "type": "linear_acceleration",
+      "x": 0.05,
+      "y": 0.08,
+      "z": 0.03,
+      "event_time_nanos": 1001575000000
+    },
+    {
+      "timestamp": 1001575,
+      "type": "rotation_vector",
+      "x": 0.32000002,
+      "y": 0.124,
+      "z": 1.5,
+      "event_time_nanos": 1001575000000
+    },
+    {
+      "timestamp": 1001600,
+      "type": "accelerometer",
+      "x": -0.1,
+      "y": 9.85,
+      "z": -0.3,
+      "event_time_nanos": 1001600000000
+    },
+    {
+      "timestamp": 1001600,
+      "type": "gyroscope",
+      "x": -0.01,
+      "y": -0.008,
+      "z": 0.012,
+      "event_time_nanos": 1001600000000
+    },
+    {
+      "timestamp": 1001600,
+      "type": "magnetometer",
+      "x": 22.0,
+      "y": -14.0,
+      "z": 41.8,
+      "event_time_nanos": 1001600000000
+    },
+    {
+      "timestamp": 1001600,
+      "type": "linear_acceleration",
+      "x": -0.05,
+      "y": -0.04,
+      "z": 0.06,
+      "event_time_nanos": 1001600000000
+    },
+    {
+      "timestamp": 1001600,
+      "type": "rotation_vector",
+      "x": 0.3,
+      "y": 0.1,
+      "z": 1.5,
+      "event_time_nanos": 1001600000000
+    },
+    {
+      "timestamp": 1001625,
+      "type": "accelerometer",
+      "x": 0.0,
+      "y": 9.65,
+      "z": 0.0,
+      "event_time_nanos": 1001625000000
+    },
+    {
+      "timestamp": 1001625,
+      "type": "gyroscope",
+      "x": 0.0,
+      "y": 0.0,
+      "z": -0.012,
+      "event_time_nanos": 1001625000000
+    },
+    {
+      "timestamp": 1001625,
+      "type": "magnetometer",
+      "x": 22.4,
+      "y": -13.7,
+      "z": 41.0,
+      "event_time_nanos": 1001625000000
+    },
+    {
+      "timestamp": 1001625,
+      "type": "linear_acceleration",
+      "x": 0.0,
+      "y": 0.0,
+      "z": -0.06,
+      "event_time_nanos": 1001625000000
+    },
+    {
+      "timestamp": 1001625,
+      "type": "rotation_vector",
+      "x": 0.31,
+      "y": 0.108,
+      "z": 1.5,
+      "event_time_nanos": 1001625000000
+    },
+    {
+      "timestamp": 1001650,
+      "type": "accelerometer",
+      "x": 0.1,
+      "y": 9.7,
+      "z": 0.3,
+      "event_time_nanos": 1001650000000
+    },
+    {
+      "timestamp": 1001650,
+      "type": "gyroscope",
+      "x": 0.01,
+      "y": 0.008,
+      "z": -0.006,
+      "event_time_nanos": 1001650000000
+    },
+    {
+      "timestamp": 1001650,
+      "type": "magnetometer",
+      "x": 22.8,
+      "y": -13.4,
+      "z": 41.2,
+      "event_time_nanos": 1001650000000
+    },
+    {
+      "timestamp": 1001650,
+      "type": "linear_acceleration",
+      "x": 0.05,
+      "y": 0.04,
+      "z": -0.03,
+      "event_time_nanos": 1001650000000
+    },
+    {
+      "timestamp": 1001650,
+      "type": "rotation_vector",
+      "x": 0.32000002,
+      "y": 0.116000004,
+      "z": 1.5,
+      "event_time_nanos": 1001650000000
+    },
+    {
+      "timestamp": 1001675,
+      "type": "accelerometer",
+      "x": -0.1,
+      "y": 9.75,
+      "z": 0.6,
+      "event_time_nanos": 1001675000000
+    },
+    {
+      "timestamp": 1001675,
+      "type": "gyroscope",
+      "x": -0.01,
+      "y": 0.016,
+      "z": 0.0,
+      "event_time_nanos": 1001675000000
+    },
+    {
+      "timestamp": 1001675,
+      "type": "magnetometer",
+      "x": 22.0,
+      "y": -13.1,
+      "z": 41.4,
+      "event_time_nanos": 1001675000000
+    },
+    {
+      "timestamp": 1001675,
+      "type": "linear_acceleration",
+      "x": -0.05,
+      "y": 0.08,
+      "z": 0.0,
+      "event_time_nanos": 1001675000000
+    },
+    {
+      "timestamp": 1001675,
+      "type": "rotation_vector",
+      "x": 0.3,
+      "y": 0.124,
+      "z": 1.5,
+      "event_time_nanos": 1001675000000
+    },
+    {
+      "timestamp": 1001700,
+      "type": "accelerometer",
+      "x": 0.0,
+      "y": 9.8,
+      "z": -0.3,
+      "event_time_nanos": 1001700000000
+    },
+    {
+      "timestamp": 1001700,
+      "type": "gyroscope",
+      "x": 0.0,
+      "y": -0.008,
+      "z": 0.006,
+      "event_time_nanos": 1001700000000
+    },
+    {
+      "timestamp": 1001700,
+      "type": "magnetometer",
+      "x": 22.4,
+      "y": -14.0,
+      "z": 41.6,
+      "event_time_nanos": 1001700000000
+    },
+    {
+      "timestamp": 1001700,
+      "type": "linear_acceleration",
+      "x": 0.0,
+      "y": -0.04,
+      "z": 0.03,
+      "event_time_nanos": 1001700000000
+    },
+    {
+      "timestamp": 1001700,
+      "type": "rotation_vector",
+      "x": 0.31,
+      "y": 0.1,
+      "z": 1.5,
+      "event_time_nanos": 1001700000000
+    },
+    {
+      "timestamp": 1001725,
+      "type": "accelerometer",
+      "x": 0.1,
+      "y": 9.85,
+      "z": 0.0,
+      "event_time_nanos": 1001725000000
+    },
+    {
+      "timestamp": 1001725,
+      "type": "gyroscope",
+      "x": 0.01,
+      "y": 0.0,
+      "z": 0.012,
+      "event_time_nanos": 1001725000000
+    },
+    {
+      "timestamp": 1001725,
+      "type": "magnetometer",
+      "x": 22.8,
+      "y": -13.7,
+      "z": 41.8,
+      "event_time_nanos": 1001725000000
+    },
+    {
+      "timestamp": 1001725,
+      "type": "linear_acceleration",
+      "x": 0.05,
+      "y": 0.0,
+      "z": 0.06,
+      "event_time_nanos": 1001725000000
+    },
+    {
+      "timestamp": 1001725,
+      "type": "rotation_vector",
+      "x": 0.32000002,
+      "y": 0.108,
+      "z": 1.5,
+      "event_time_nanos": 1001725000000
+    },
+    {
+      "timestamp": 1001750,
+      "type": "accelerometer",
+      "x": -0.1,
+      "y": 9.65,
+      "z": 0.3,
+      "event_time_nanos": 1001750000000
+    },
+    {
+      "timestamp": 1001750,
+      "type": "gyroscope",
+      "x": -0.01,
+      "y": 0.008,
+      "z": -0.012,
+      "event_time_nanos": 1001750000000
+    },
+    {
+      "timestamp": 1001750,
+      "type": "magnetometer",
+      "x": 22.0,
+      "y": -13.4,
+      "z": 41.0,
+      "event_time_nanos": 1001750000000
+    },
+    {
+      "timestamp": 1001750,
+      "type": "linear_acceleration",
+      "x": -0.05,
+      "y": 0.04,
+      "z": -0.06,
+      "event_time_nanos": 1001750000000
+    },
+    {
+      "timestamp": 1001750,
+      "type": "rotation_vector",
+      "x": 0.3,
+      "y": 0.116000004,
+      "z": 1.5,
+      "event_time_nanos": 1001750000000
+    },
+    {
+      "timestamp": 1001775,
+      "type": "accelerometer",
+      "x": 0.0,
+      "y": 9.7,
+      "z": 0.6,
+      "event_time_nanos": 1001775000000
+    },
+    {
+      "timestamp": 1001775,
+      "type": "gyroscope",
+      "x": 0.0,
+      "y": 0.016,
+      "z": -0.006,
+      "event_time_nanos": 1001775000000
+    },
+    {
+      "timestamp": 1001775,
+      "type": "magnetometer",
+      "x": 22.4,
+      "y": -13.1,
+      "z": 41.2,
+      "event_time_nanos": 1001775000000
+    },
+    {
+      "timestamp": 1001775,
+      "type": "linear_acceleration",
+      "x": 0.0,
+      "y": 0.08,
+      "z": -0.03,
+      "event_time_nanos": 1001775000000
+    },
+    {
+      "timestamp": 1001775,
+      "type": "rotation_vector",
+      "x": 0.31,
+      "y": 0.124,
+      "z": 1.5,
+      "event_time_nanos": 1001775000000
+    },
+    {
+      "timestamp": 1001800,
+      "type": "accelerometer",
+      "x": 0.1,
+      "y": 9.75,
+      "z": -0.3,
+      "event_time_nanos": 1001800000000
+    },
+    {
+      "timestamp": 1001800,
+      "type": "gyroscope",
+      "x": 0.01,
+      "y": -0.008,
+      "z": 0.0,
+      "event_time_nanos": 1001800000000
+    },
+    {
+      "timestamp": 1001800,
+      "type": "magnetometer",
+      "x": 22.8,
+      "y": -14.0,
+      "z": 41.4,
+      "event_time_nanos": 1001800000000
+    },
+    {
+      "timestamp": 1001800,
+      "type": "linear_acceleration",
+      "x": 0.05,
+      "y": -0.04,
+      "z": 0.0,
+      "event_time_nanos": 1001800000000
+    },
+    {
+      "timestamp": 1001800,
+      "type": "rotation_vector",
+      "x": 0.32000002,
+      "y": 0.1,
+      "z": 1.5,
+      "event_time_nanos": 1001800000000
+    },
+    {
+      "timestamp": 1001825,
+      "type": "accelerometer",
+      "x": -0.1,
+      "y": 9.8,
+      "z": 0.0,
+      "event_time_nanos": 1001825000000
+    },
+    {
+      "timestamp": 1001825,
+      "type": "gyroscope",
+      "x": -0.01,
+      "y": 0.0,
+      "z": 0.006,
+      "event_time_nanos": 1001825000000
+    },
+    {
+      "timestamp": 1001825,
+      "type": "magnetometer",
+      "x": 22.0,
+      "y": -13.7,
+      "z": 41.6,
+      "event_time_nanos": 1001825000000
+    },
+    {
+      "timestamp": 1001825,
+      "type": "linear_acceleration",
+      "x": -0.05,
+      "y": 0.0,
+      "z": 0.03,
+      "event_time_nanos": 1001825000000
+    },
+    {
+      "timestamp": 1001825,
+      "type": "rotation_vector",
+      "x": 0.3,
+      "y": 0.108,
+      "z": 1.5,
+      "event_time_nanos": 1001825000000
+    },
+    {
+      "timestamp": 1001850,
+      "type": "accelerometer",
+      "x": 0.0,
+      "y": 9.85,
+      "z": 0.3,
+      "event_time_nanos": 1001850000000
+    },
+    {
+      "timestamp": 1001850,
+      "type": "gyroscope",
+      "x": 0.0,
+      "y": 0.008,
+      "z": 0.012,
+      "event_time_nanos": 1001850000000
+    },
+    {
+      "timestamp": 1001850,
+      "type": "magnetometer",
+      "x": 22.4,
+      "y": -13.4,
+      "z": 41.8,
+      "event_time_nanos": 1001850000000
+    },
+    {
+      "timestamp": 1001850,
+      "type": "linear_acceleration",
+      "x": 0.0,
+      "y": 0.04,
+      "z": 0.06,
+      "event_time_nanos": 1001850000000
+    },
+    {
+      "timestamp": 1001850,
+      "type": "rotation_vector",
+      "x": 0.31,
+      "y": 0.116000004,
+      "z": 1.5,
+      "event_time_nanos": 1001850000000
+    },
+    {
+      "timestamp": 1001875,
+      "type": "accelerometer",
+      "x": 0.1,
+      "y": 9.65,
+      "z": 0.6,
+      "event_time_nanos": 1001875000000
+    },
+    {
+      "timestamp": 1001875,
+      "type": "gyroscope",
+      "x": 0.01,
+      "y": 0.016,
+      "z": -0.012,
+      "event_time_nanos": 1001875000000
+    },
+    {
+      "timestamp": 1001875,
+      "type": "magnetometer",
+      "x": 22.8,
+      "y": -13.1,
+      "z": 41.0,
+      "event_time_nanos": 1001875000000
+    },
+    {
+      "timestamp": 1001875,
+      "type": "linear_acceleration",
+      "x": 0.05,
+      "y": 0.08,
+      "z": -0.06,
+      "event_time_nanos": 1001875000000
+    },
+    {
+      "timestamp": 1001875,
+      "type": "rotation_vector",
+      "x": 0.32000002,
+      "y": 0.124,
+      "z": 1.5,
+      "event_time_nanos": 1001875000000
+    },
+    {
+      "timestamp": 1001900,
+      "type": "accelerometer",
+      "x": -0.1,
+      "y": 9.7,
+      "z": -0.3,
+      "event_time_nanos": 1001900000000
+    },
+    {
+      "timestamp": 1001900,
+      "type": "gyroscope",
+      "x": -0.01,
+      "y": -0.008,
+      "z": -0.006,
+      "event_time_nanos": 1001900000000
+    },
+    {
+      "timestamp": 1001900,
+      "type": "magnetometer",
+      "x": 22.0,
+      "y": -14.0,
+      "z": 41.2,
+      "event_time_nanos": 1001900000000
+    },
+    {
+      "timestamp": 1001900,
+      "type": "linear_acceleration",
+      "x": -0.05,
+      "y": -0.04,
+      "z": -0.03,
+      "event_time_nanos": 1001900000000
+    },
+    {
+      "timestamp": 1001900,
+      "type": "rotation_vector",
+      "x": 0.3,
+      "y": 0.1,
+      "z": 1.5,
+      "event_time_nanos": 1001900000000
+    },
+    {
+      "timestamp": 1001925,
+      "type": "accelerometer",
+      "x": 0.0,
+      "y": 9.75,
+      "z": 0.0,
+      "event_time_nanos": 1001925000000
+    },
+    {
+      "timestamp": 1001925,
+      "type": "gyroscope",
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0,
+      "event_time_nanos": 1001925000000
+    },
+    {
+      "timestamp": 1001925,
+      "type": "magnetometer",
+      "x": 22.4,
+      "y": -13.7,
+      "z": 41.4,
+      "event_time_nanos": 1001925000000
+    },
+    {
+      "timestamp": 1001925,
+      "type": "linear_acceleration",
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0,
+      "event_time_nanos": 1001925000000
+    },
+    {
+      "timestamp": 1001925,
+      "type": "rotation_vector",
+      "x": 0.31,
+      "y": 0.108,
+      "z": 1.5,
+      "event_time_nanos": 1001925000000
+    },
+    {
+      "timestamp": 1001950,
+      "type": "accelerometer",
+      "x": 0.1,
+      "y": 9.8,
+      "z": 0.3,
+      "event_time_nanos": 1001950000000
+    },
+    {
+      "timestamp": 1001950,
+      "type": "gyroscope",
+      "x": 0.01,
+      "y": 0.008,
+      "z": 0.006,
+      "event_time_nanos": 1001950000000
+    },
+    {
+      "timestamp": 1001950,
+      "type": "magnetometer",
+      "x": 22.8,
+      "y": -13.4,
+      "z": 41.6,
+      "event_time_nanos": 1001950000000
+    },
+    {
+      "timestamp": 1001950,
+      "type": "linear_acceleration",
+      "x": 0.05,
+      "y": 0.04,
+      "z": 0.03,
+      "event_time_nanos": 1001950000000
+    },
+    {
+      "timestamp": 1001950,
+      "type": "rotation_vector",
+      "x": 0.32000002,
+      "y": 0.116000004,
+      "z": 1.5,
+      "event_time_nanos": 1001950000000
+    },
+    {
+      "timestamp": 1001975,
+      "type": "accelerometer",
+      "x": -0.1,
+      "y": 9.85,
+      "z": 0.6,
+      "event_time_nanos": 1001975000000
+    },
+    {
+      "timestamp": 1001975,
+      "type": "gyroscope",
+      "x": -0.01,
+      "y": 0.016,
+      "z": 0.012,
+      "event_time_nanos": 1001975000000
+    },
+    {
+      "timestamp": 1001975,
+      "type": "magnetometer",
+      "x": 22.0,
+      "y": -13.1,
+      "z": 41.8,
+      "event_time_nanos": 1001975000000
+    },
+    {
+      "timestamp": 1001975,
+      "type": "linear_acceleration",
+      "x": -0.05,
+      "y": 0.08,
+      "z": 0.06,
+      "event_time_nanos": 1001975000000
+    },
+    {
+      "timestamp": 1001975,
+      "type": "rotation_vector",
+      "x": 0.3,
+      "y": 0.124,
+      "z": 1.5,
+      "event_time_nanos": 1001975000000
+    },
+    {
+      "timestamp": 1001000,
+      "type": "light",
+      "x": 300.0,
+      "y": 0.0,
+      "z": 0.0,
+      "event_time_nanos": 1001000000000
+    },
+    {
+      "timestamp": 1001000,
+      "type": "proximity",
+      "x": 8.0,
+      "y": 0.0,
+      "z": 0.0,
+      "event_time_nanos": 1001000000000
+    },
+    {
+      "timestamp": 1005000,
+      "type": "light",
+      "x": 305.0,
+      "y": 0.0,
+      "z": 0.0,
+      "event_time_nanos": 1005000000000
+    },
+    {
+      "timestamp": 1005000,
+      "type": "proximity",
+      "x": 8.0,
+      "y": 0.0,
+      "z": 0.0,
+      "event_time_nanos": 1005000000000
+    },
+    {
+      "timestamp": 1009000,
+      "type": "light",
+      "x": 310.0,
+      "y": 0.0,
+      "z": 0.0,
+      "event_time_nanos": 1009000000000
+    },
+    {
+      "timestamp": 1009000,
+      "type": "proximity",
+      "x": 8.0,
+      "y": 0.0,
+      "z": 0.0,
+      "event_time_nanos": 1009000000000
+    },
+    {
+      "timestamp": 1013000,
+      "type": "light",
+      "x": 300.0,
+      "y": 0.0,
+      "z": 0.0,
+      "event_time_nanos": 1013000000000
+    },
+    {
+      "timestamp": 1013000,
+      "type": "proximity",
+      "x": 8.0,
+      "y": 0.0,
+      "z": 0.0,
+      "event_time_nanos": 1013000000000
+    },
+    {
+      "timestamp": 1017000,
+      "type": "light",
+      "x": 305.0,
+      "y": 0.0,
+      "z": 0.0,
+      "event_time_nanos": 1017000000000
+    },
+    {
+      "timestamp": 1017000,
+      "type": "proximity",
+      "x": 8.0,
+      "y": 0.0,
+      "z": 0.0,
+      "event_time_nanos": 1017000000000
+    },
+    {
+      "timestamp": 1021000,
+      "type": "light",
+      "x": 310.0,
+      "y": 0.0,
+      "z": 0.0,
+      "event_time_nanos": 1021000000000
+    },
+    {
+      "timestamp": 1021000,
+      "type": "proximity",
+      "x": 8.0,
+      "y": 0.0,
+      "z": 0.0,
+      "event_time_nanos": 1021000000000
+    },
+    {
+      "timestamp": 1025000,
+      "type": "light",
+      "x": 300.0,
+      "y": 0.0,
+      "z": 0.0,
+      "event_time_nanos": 1025000000000
+    },
+    {
+      "timestamp": 1025000,
+      "type": "proximity",
+      "x": 8.0,
+      "y": 0.0,
+      "z": 0.0,
+      "event_time_nanos": 1025000000000
+    },
+    {
+      "timestamp": 1029000,
+      "type": "light",
+      "x": 305.0,
+      "y": 0.0,
+      "z": 0.0,
+      "event_time_nanos": 1029000000000
+    },
+    {
+      "timestamp": 1029000,
+      "type": "proximity",
+      "x": 8.0,
+      "y": 0.0,
+      "z": 0.0,
+      "event_time_nanos": 1029000000000
+    }
+  ],
+  "navigation_events": [
+    {
+      "timestamp": 1002000,
+      "event_type": "field_focus",
+      "detail": "accountNumber",
+      "event_time_nanos": 1002000000000
+    },
+    {
+      "timestamp": 1015500,
+      "event_type": "field_focus",
+      "detail": "amount",
+      "event_time_nanos": 1015500000000
+    },
+    {
+      "timestamp": 1025500,
+      "event_type": "field_focus",
+      "detail": "note",
+      "event_time_nanos": 1025500000000
+    }
+  ]
+}
