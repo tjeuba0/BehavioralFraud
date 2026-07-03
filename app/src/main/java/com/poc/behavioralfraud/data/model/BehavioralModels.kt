@@ -1,5 +1,13 @@
 package com.poc.behavioralfraud.data.model
 
+// TASK-034 — every raw event additionally carries `eventTimeNanos`: a
+// monotonic timestamp (SystemClock.elapsedRealtimeNanos for touch/text/nav,
+// the hardware SensorEvent.timestamp for sensors — measured at sampling time,
+// not handler delivery). Wall-clock `timestamp` (ms) is unchanged and remains
+// what on-device feature computation runs on; nanos exist so the backend can
+// recompute inter-event features precisely from the raw stream. Default 0L
+// keeps all pre-existing call sites and payloads backward compatible.
+
 /**
  * Raw touch event captured from MotionEvent
  */
@@ -11,7 +19,8 @@ data class TouchEvent(
     val size: Float,        // getSize()
     val touchMajor: Float,  // getTouchMajor()
     val downTime: Long,     // getDownTime()
-    val eventTime: Long     // getEventTime()
+    val eventTime: Long,    // getEventTime()
+    val eventTimeNanos: Long = 0L
 )
 
 /**
@@ -24,7 +33,8 @@ data class TextChangeEvent(
     val newLength: Int,
     val lengthDelta: Int,       // newLength - previousLength
     val isPaste: Boolean,       // lengthDelta >= 3
-    val isDeletion: Boolean     // lengthDelta < 0
+    val isDeletion: Boolean,    // lengthDelta < 0
+    val eventTimeNanos: Long = 0L
 )
 
 /**
@@ -35,7 +45,8 @@ data class SensorEvent(
     val type: String,   // "accelerometer" or "gyroscope"
     val x: Float,
     val y: Float,
-    val z: Float
+    val z: Float,
+    val eventTimeNanos: Long = 0L   // hardware sampling time, not delivery time
 )
 
 /**
@@ -44,7 +55,8 @@ data class SensorEvent(
 data class NavigationEvent(
     val timestamp: Long,
     val eventType: String,  // "screen_enter", "screen_exit", "field_focus", "confirm_tap"
-    val detail: String      // screen name or field name
+    val detail: String,     // screen name or field name
+    val eventTimeNanos: Long = 0L
 )
 
 /**
@@ -58,7 +70,9 @@ data class BehavioralSession(
     val textChangeEvents: List<TextChangeEvent>,
     val sensorEvents: List<SensorEvent>,
     val navigationEvents: List<NavigationEvent>,
-    val transaction: TransactionInfo
+    val transaction: TransactionInfo,
+    val startTimeNanos: Long = 0L,
+    val endTimeNanos: Long = 0L
 )
 
 /**
