@@ -5,13 +5,34 @@ import com.poc.behavioralfraud.data.model.StudyCondition
 
 /**
  * TASK-036 — operator-selected labels for the NEXT behavioral session.
+ *
+ * Build instances via [of], which canonicalizes the participant IDs. The
+ * impostor label is derived case-sensitively downstream
+ * (SessionMetadata.isImpostorLabel: operatorId != targetProfileUserId), so raw
+ * operator input like "p01" vs "P01" must be normalized at the single entry
+ * point — otherwise a GENUINE session could be silently labeled impostor.
  */
 data class StudySessionSpec(
     val operatorId: String,
     val targetProfileUserId: String,
     val sessionType: SessionType,
     val conditions: List<StudyCondition>,
-)
+) {
+    companion object {
+        /** Canonicalize participant IDs (trim + uppercase) at construction. */
+        fun of(
+            operatorId: String,
+            targetProfileUserId: String,
+            sessionType: SessionType,
+            conditions: List<StudyCondition>,
+        ): StudySessionSpec = StudySessionSpec(
+            operatorId = operatorId.trim().uppercase(),
+            targetProfileUserId = targetProfileUserId.trim().uppercase(),
+            sessionType = sessionType,
+            conditions = conditions,
+        )
+    }
+}
 
 /**
  * One-shot holder wiring the Study Session screen (Dev Menu) to the transfer

@@ -1,12 +1,15 @@
 package com.poc.behavioralfraud.data.study
 
+import com.poc.behavioralfraud.data.model.SessionMetadata
 import com.poc.behavioralfraud.data.model.SessionType
 import com.poc.behavioralfraud.data.model.StudyCondition
 import com.poc.behavioralfraud.ui.screens.transfer.PipelineBranch
 import com.poc.behavioralfraud.ui.screens.transfer.selectPipelineBranch
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -79,5 +82,39 @@ class StudySessionRoutingTest {
     fun `production branches on local profile presence`() {
         assertEquals(PipelineBranch.PROD_ENROLL, selectPipelineBranch(null, hasLocalProfile = false))
         assertEquals(PipelineBranch.PROD_VERIFY, selectPipelineBranch(null, hasLocalProfile = true))
+    }
+
+    // ── Participant ID canonicalization (Codex finding 3) ───────────────
+
+    /** Build the metadata the pipeline would derive from a spec. */
+    private fun metadataFor(spec: StudySessionSpec) = SessionMetadata(
+        sessionId = "s", schemaVersion = 2, sessionType = spec.sessionType,
+        operatorId = spec.operatorId, targetProfileUserId = spec.targetProfileUserId,
+        conditions = spec.conditions, appVersion = "", deviceModel = "",
+        screenDensityDpi = 0, eventCounts = emptyMap(),
+    )
+
+    @Test
+    fun `factory canonicalizes casing so same participant is not labeled impostor`() {
+        // Operator "p01" and target "P01" are the same person typed differently.
+        val spec = StudySessionSpec.of("p01", "P01", SessionType.GENUINE_ENROLL, emptyList())
+
+        assertEquals("P01", spec.operatorId)
+        assertEquals("P01", spec.targetProfileUserId)
+        assertFalse(
+            "same participant must NOT derive an impostor label",
+            metadataFor(spec).isImpostorLabel,
+        )
+    }
+
+    @Test
+    fun `factory trims surrounding whitespace before comparison`() {
+        val spec = StudySessionSpec.of("  P02 ", "P01", SessionType.IMPOSTOR_TRIAL, emptyList())
+
+        assertEquals("P02", spec.operatorId)
+        assertTrue(
+            "distinct participants still derive an impostor label",
+            metadataFor(spec).isImpostorLabel,
+        )
     }
 }

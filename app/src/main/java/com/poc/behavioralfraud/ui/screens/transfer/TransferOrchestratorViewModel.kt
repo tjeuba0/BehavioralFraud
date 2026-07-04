@@ -189,7 +189,19 @@ class TransferOrchestratorViewModel(application: Application) : AndroidViewModel
         }
         val metadata = buildMetadata(studySpec)
 
-        // 2. Enroll-vs-verify: production branches on local profile presence;
+        // 2. Raw session sink (TASK-035) — BEFORE any backend call. The sink
+        // spools the raw session to disk first (study flavor; no-op in
+        // production), so a process death during the timeout-prone enroll/
+        // verify calls below can never lose the one-shot study session.
+        // Transaction content is never handed to the sink (empty
+        // TransactionInfo; sink also redacts).
+        runCatching {
+            runBlockingIO {
+                rawSessionSink.submit(collector.getSession(TransactionInfo("", "", "")), metadata)
+            }
+        }.onFailure { Log.w(TAG, "Raw session sink error", it) }
+
+        // 3. Enroll-vs-verify: production branches on local profile presence;
         // study branches on the operator-selected sessionType.
         val txSummary = txSummary()
         val record = when (selectPipelineBranch(studySpec, hasLocalProfile = profile != null)) {
@@ -200,18 +212,9 @@ class TransferOrchestratorViewModel(application: Application) : AndroidViewModel
                 silentVerify(features, profile!!, enrollmentFeatures, metadata, txSummary)
         }
 
-        // 3. Persist record
+        // 4. Persist record
         profileRepo.addVerificationRecord(record)
         Log.d(TAG, "Verification recorded: score=${record.riskScore} src=${record.source}")
-
-        // 4. Raw session sink (TASK-035) — study flavor spools+uploads the raw
-        // event stream; production sink is a no-op. Transaction content is
-        // never handed to the sink (empty TransactionInfo; sink also redacts).
-        runCatching {
-            runBlockingIO {
-                rawSessionSink.submit(collector.getSession(TransactionInfo("", "", "")), metadata)
-            }
-        }.onFailure { Log.w(TAG, "Raw session sink error", it) }
     }
 
     /**

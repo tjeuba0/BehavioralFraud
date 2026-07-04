@@ -67,7 +67,11 @@ fun StudySessionScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     var pendingCount by remember { mutableIntStateOf(sink.pendingCount()) }
     var syncing by remember { mutableStateOf(false) }
 
-    val sameUser = operatorId.trim().equals(targetId.trim(), ignoreCase = true)
+    // Compare on the canonical form the spec will actually store, so the UI
+    // guard and the downstream (case-sensitive) impostor label never disagree.
+    val opCanonical = operatorId.trim().uppercase()
+    val targetCanonical = targetId.trim().uppercase()
+    val sameUser = opCanonical == targetCanonical
     val labelConflict = when (sessionType) {
         SessionType.GENUINE_ENROLL, SessionType.GENUINE_VERIFY -> !sameUser
         SessionType.IMPOSTOR_TRIAL -> sameUser
@@ -181,9 +185,9 @@ fun StudySessionScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             IPayButton(
                 text = "Arm phiên study",
                 onClick = {
-                    val spec = StudySessionSpec(
-                        operatorId = operatorId.trim(),
-                        targetProfileUserId = targetId.trim(),
+                    val spec = StudySessionSpec.of(
+                        operatorId = operatorId,
+                        targetProfileUserId = targetId,
                         sessionType = sessionType,
                         conditions = conditions.toList(),
                     )
