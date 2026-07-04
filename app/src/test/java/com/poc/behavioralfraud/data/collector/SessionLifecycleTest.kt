@@ -108,6 +108,20 @@ class SessionLifecycleTest {
     }
 
     @Test
+    fun `touch eventTimeNanos derives from MotionEvent eventTime not processing clock`() {
+        // TASK-038 / Codex finding 4: nanos must reflect the event's own time
+        // (eventTime), so server recompute matches the on-device features which
+        // use eventTime — not the clock read at handler-processing time.
+        collector.startSession()
+        val eventTimeMs = 123_456L
+        collector.onTouchEvent(ACTION_DOWN, 100f, 200f, 0.5f, 10f, eventTimeMs, eventTimeMs)
+        collector.stopSession()
+
+        val touch = collector.getSession(TransactionInfo("", "", "")).touchEvents.first()
+        assertEquals(eventTimeMs * 1_000_000L, touch.eventTimeNanos)
+    }
+
+    @Test
     fun `repeated start-stop cycles keep duration non-negative`() {
         repeat(3) {
             collector.startSession()

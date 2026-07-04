@@ -19,6 +19,18 @@ Mục tiêu: mỗi behavioral session tự gán nhãn được (impostor = hệ 
 | TASK-035 | Flavor `study` + raw upload + spool-to-disk | DONE | build.gradle.kts (flavors), RawSessionSink (2 source set), BackendClient.uploadRawSession (gzip), orchestrator hook, redact TransactionInfo | 032 |
 | TASK-036 | Màn Study Session (Dev Menu) | DONE | StudySessionConfig one-shot, StudySessionScreen, route `dev/study-session` gated STUDY_MODE, study path trong orchestrator | 032, 035 |
 | TASK-037 | Golden fixtures + parity test | DONE | `fixtures/` 3 kịch bản (normal / paste_heavy / bot_like), FixtureParityTest, README cho team AI | 033, 034 |
+| TASK-038 | Touch capture cho flow chính | DONE | `Modifier.behavioralTouchCapture`; gắn Recipient/Form/Otp; touch nanos suy từ `eventTime` | 035, 037 |
+
+## Codex review follow-ups (đã xử lý)
+
+- **Finding 1 (touch rỗng ở flow chính)** → TASK-038: flow chính chỉ nối text/focus, chưa
+  nối touch → mọi raw session study thiếu touch/micro-biometrics. Đã nối qua interop filter.
+- **Finding 2 (spool sau backend)** → chuyển `RawSessionSink.submit` lên TRƯỚC nhánh
+  enroll/verify: process chết giữa timeout backend không còn mất session one-shot.
+- **Finding 3 (casing ID sai nhãn)** → `StudySessionSpec.of` canonical hoá (trim+uppercase);
+  UI guard và `isImpostorLabel` nhất quán.
+- **Finding 4 (touch nanos = giờ xử lý)** → gộp vào TASK-038: `eventTimeNanos = eventTime * 1e6`.
+- Session end-time parity + schema guard (vòng review trước) → đã fix, có regression test.
 
 ## Phối hợp backend (ngoài repo)
 

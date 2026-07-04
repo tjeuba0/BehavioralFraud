@@ -322,7 +322,13 @@ class BehavioralCollector(private val context: Context) : DefaultLifecycleObserv
                 touchMajor = touchMajor,
                 downTime = downTime,
                 eventTime = eventTime,
-                eventTimeNanos = SystemClock.elapsedRealtimeNanos()
+                // Derive nanos from the MotionEvent's own time, not the clock at
+                // handler-processing time: batched/delayed dispatch would otherwise
+                // skew inter-tap timing away from the eventTime the on-device
+                // features use. eventTime is uptimeMillis; while the screen is on
+                // (any active transfer) it advances in lockstep with the
+                // elapsedRealtime clock used for sensor/session nanos.
+                eventTimeNanos = eventTime * 1_000_000L
             )
         )
     }

@@ -43,6 +43,7 @@ import com.poc.behavioralfraud.R
 import com.poc.behavioralfraud.data.mock.MockBank
 import com.poc.behavioralfraud.data.mock.MockBanks
 import com.poc.behavioralfraud.ui.components.IPayHorizontalTabs
+import com.poc.behavioralfraud.ui.components.behavioralTouchCapture
 import com.poc.behavioralfraud.ui.components.IPayScreenBackground
 import com.poc.behavioralfraud.ui.components.IPayTopBar
 import com.poc.behavioralfraud.ui.components.IPayTopBarVariant
@@ -84,7 +85,9 @@ fun RecipientScreen(
 
     IPayScreenBackground(modifier = modifier) {
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .behavioralTouchCapture(collector),
     ) {
         IPayTopBar(
             title = "Thông tin người nhận",
