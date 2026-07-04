@@ -198,6 +198,11 @@ class BehavioralCollector(private val context: Context) : DefaultLifecycleObserv
         sessionId = UUID.randomUUID().toString()
         sessionStartTime = System.currentTimeMillis()
         sessionStartTimeNanos = SystemClock.elapsedRealtimeNanos()
+        // Reset BOTH end timestamps — otherwise a second session in the same
+        // collector instance inherits the previous session's end time, and
+        // extractFeatures()/getSession() (which fall back to it when > 0)
+        // would compute a negative sessionDurationMs.
+        sessionEndTime = 0L
         sessionEndTimeNanos = 0L
         isCollecting = true
 

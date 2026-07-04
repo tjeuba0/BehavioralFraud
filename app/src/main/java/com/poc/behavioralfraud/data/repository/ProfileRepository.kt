@@ -195,9 +195,17 @@ class ProfileRepository(context: Context) {
     }
 
     /**
-     * Clear all data (reset)
+     * Clear all data (reset).
+     *
+     * Re-stamps the current schema version after clearing: otherwise data
+     * re-enrolled in the same process (before an app restart) is stored
+     * without a schema_version key, and the next ProfileRepository init would
+     * read -1, treat it as a schema mismatch, and wipe the fresh data.
      */
     fun clearAll() {
-        prefs.edit().clear().apply()
+        prefs.edit()
+            .clear()
+            .putInt(KEY_SCHEMA_VERSION, FEATURE_SCHEMA_VERSION)
+            .apply()
     }
 }

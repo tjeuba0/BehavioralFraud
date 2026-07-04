@@ -169,20 +169,23 @@ class TransferOrchestratorViewModel(application: Application) : AndroidViewModel
         // participant's labels; unarmed sessions run the production path.
         val studySpec = StudySessionConfig.consume()
 
-        // 1. Snapshot features then end session. Study sessions ignore the
-        // device-local profile entirely — on a shared study device it belongs
-        // to whoever enrolled first, so its hesitation baseline is
-        // contamination, not context.
+        // 1. End the session FIRST, then snapshot features. stopSession freezes
+        // sessionEndTime; extracting after it (and getSession at step 4) both
+        // read that same frozen timestamp, so the on-device feature vector and
+        // the raw-recompute agree on sessionDurationMs / timeFromLastInputToConfirm.
+        // Study sessions ignore the device-local profile entirely — on a shared
+        // study device it belongs to whoever enrolled first, so its hesitation
+        // baseline is contamination, not context.
         val profile = profileRepo.getProfile()
         val enrollmentFeatures = profileRepo.getEnrollmentFeaturesList()
+        if (sessionActive) {
+            collector.stopSession()
+            sessionActive = false
+        }
         val features = if (studySpec == null) {
             collector.extractFeatures(profile, enrollmentFeatures)
         } else {
             collector.extractFeatures()
-        }
-        if (sessionActive) {
-            collector.stopSession()
-            sessionActive = false
         }
         val metadata = buildMetadata(studySpec)
 
