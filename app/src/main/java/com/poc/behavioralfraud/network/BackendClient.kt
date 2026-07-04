@@ -8,6 +8,7 @@ import com.poc.behavioralfraud.data.model.BehavioralFeatures
 import com.poc.behavioralfraud.data.model.BehavioralProfile
 import com.poc.behavioralfraud.data.model.EnrollResponse
 import com.poc.behavioralfraud.data.model.FraudAnalysisResult
+import com.poc.behavioralfraud.data.model.SessionMetadata
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
@@ -52,10 +53,15 @@ class BackendClient(
      */
     suspend fun enrollSession(
         userId: String,
-        features: BehavioralFeatures
+        features: BehavioralFeatures,
+        metadata: SessionMetadata? = null
     ): EnrollResponse = withContext(Dispatchers.IO) {
         val body = JsonObject().apply {
             addProperty("user_id", userId)
+            metadata?.let {
+                addProperty("session_id", it.sessionId)
+                add("metadata", gson.toJsonTree(it))
+            }
             add("session_features", gson.toJsonTree(features))
         }
         val bodyJson = gson.toJson(body)
@@ -85,10 +91,15 @@ class BackendClient(
     suspend fun verifyTransaction(
         userId: String,
         features: BehavioralFeatures,
-        profile: BehavioralProfile
+        profile: BehavioralProfile,
+        metadata: SessionMetadata? = null
     ): FraudAnalysisResult = withContext(Dispatchers.IO) {
         val body = JsonObject().apply {
             addProperty("user_id", userId)
+            metadata?.let {
+                addProperty("session_id", it.sessionId)
+                add("metadata", gson.toJsonTree(it))
+            }
             add("current_session", gson.toJsonTree(features))
             add("profile", gson.toJsonTree(profile))
         }
@@ -163,6 +174,37 @@ class BackendClient(
         } catch (e: IOException) {
             Log.d(TAG, "✗ GET $url error: ${e.message}")
             throw e
+        }
+    }
+
+    /**
+     * TASK-035 — upload a gzipped raw-session payload (study flavor only;
+     * production never calls this — its RawSessionSink is a no-op).
+     *
+     * Body is pre-gzipped by the caller so the exact same bytes serve as the
+     * on-disk spool file and the request body. Backend must run a gzip
+     * request-decompression middleware (FastAPI does not decompress natively).
+     *
+     * Deliberately does NOT log the body — raw sessions are 1–2 MB of JSON.
+     */
+    suspend fun uploadRawSession(
+        sessionId: String,
+        gzippedJson: ByteArray
+    ): Unit = withContext(Dispatchers.IO) {
+        val url = "${this@BackendClient.baseUrl}/session/$sessionId/raw"
+        Log.d(TAG, "→ POST $url (${gzippedJson.size} bytes gzipped)")
+
+        val request = Request.Builder()
+            .url(url)
+            .header("Content-Encoding", "gzip")
+            .post(gzippedJson.toRequestBody(jsonMediaType))
+            .build()
+
+        client.newCall(request).execute().use { response ->
+            Log.d(TAG, "← ${response.code} $url")
+            if (!response.isSuccessful) {
+                throw IOException("Backend error ${response.code} uploading raw session $sessionId")
+            }
         }
     }
 

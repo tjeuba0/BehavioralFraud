@@ -1,5 +1,13 @@
 package com.poc.behavioralfraud.data.model
 
+// TASK-034 — every raw event additionally carries `eventTimeNanos`: a
+// monotonic timestamp (SystemClock.elapsedRealtimeNanos for touch/text/nav,
+// the hardware SensorEvent.timestamp for sensors — measured at sampling time,
+// not handler delivery). Wall-clock `timestamp` (ms) is unchanged and remains
+// what on-device feature computation runs on; nanos exist so the backend can
+// recompute inter-event features precisely from the raw stream. Default 0L
+// keeps all pre-existing call sites and payloads backward compatible.
+
 /**
  * Raw touch event captured from MotionEvent
  */
@@ -11,7 +19,8 @@ data class TouchEvent(
     val size: Float,        // getSize()
     val touchMajor: Float,  // getTouchMajor()
     val downTime: Long,     // getDownTime()
-    val eventTime: Long     // getEventTime()
+    val eventTime: Long,    // getEventTime()
+    val eventTimeNanos: Long = 0L
 )
 
 /**
@@ -24,7 +33,8 @@ data class TextChangeEvent(
     val newLength: Int,
     val lengthDelta: Int,       // newLength - previousLength
     val isPaste: Boolean,       // lengthDelta >= 3
-    val isDeletion: Boolean     // lengthDelta < 0
+    val isDeletion: Boolean,    // lengthDelta < 0
+    val eventTimeNanos: Long = 0L
 )
 
 /**
@@ -35,7 +45,8 @@ data class SensorEvent(
     val type: String,   // "accelerometer" or "gyroscope"
     val x: Float,
     val y: Float,
-    val z: Float
+    val z: Float,
+    val eventTimeNanos: Long = 0L   // hardware sampling time, not delivery time
 )
 
 /**
@@ -44,7 +55,8 @@ data class SensorEvent(
 data class NavigationEvent(
     val timestamp: Long,
     val eventType: String,  // "screen_enter", "screen_exit", "field_focus", "confirm_tap"
-    val detail: String      // screen name or field name
+    val detail: String,     // screen name or field name
+    val eventTimeNanos: Long = 0L
 )
 
 /**
@@ -58,7 +70,9 @@ data class BehavioralSession(
     val textChangeEvents: List<TextChangeEvent>,
     val sensorEvents: List<SensorEvent>,
     val navigationEvents: List<NavigationEvent>,
-    val transaction: TransactionInfo
+    val transaction: TransactionInfo,
+    val startTimeNanos: Long = 0L,
+    val endTimeNanos: Long = 0L
 )
 
 /**
@@ -69,6 +83,59 @@ data class TransactionInfo(
     val amount: String,
     val note: String
 )
+
+/**
+ * Version of the feature computation schema. Bump whenever the way a feature
+ * is computed changes (units, formula) — analysis must never mix vectors
+ * across versions.
+ *  - v1: original px-based units.
+ *  - v2 (TASK-033): all screen-length features normalized px → dp so vectors
+ *    are comparable across devices with different densities.
+ */
+const val FEATURE_SCHEMA_VERSION = 2
+
+/**
+ * How a session was produced — drives the enroll-vs-verify branch in study
+ * mode and labels the session for offline analysis.
+ */
+enum class SessionType {
+    GENUINE_ENROLL,     // participant enrolling their own profile
+    GENUINE_VERIFY,     // participant verifying against their own profile
+    IMPOSTOR_TRIAL,     // operator ≠ target profile (fraud simulation)
+    ATTACK_SCRIPT,      // scripted/automated input (bot simulation)
+    PRODUCTION,         // normal app usage outside a study
+}
+
+/**
+ * Physical condition under which a study session was performed. Enum (not
+ * free-form string) so two operators can never label the same condition
+ * two different ways.
+ */
+enum class StudyCondition {
+    SITTING, STANDING, WALKING, LYING, NON_DOMINANT_HAND, ONE_HANDED, ON_TABLE,
+}
+
+/**
+ * Session-level metadata attached to every backend payload (TASK-032).
+ *
+ * The impostor label is a logical consequence of operator/target — never a
+ * hand-filled boolean, so it cannot be mislabeled.
+ */
+data class SessionMetadata(
+    val sessionId: String,               // full UUID, generated at startSession
+    val schemaVersion: Int,              // FEATURE_SCHEMA_VERSION at collection time
+    val sessionType: SessionType,
+    val operatorId: String,              // who is physically holding the device
+    val targetProfileUserId: String,     // profile the session is compared against
+    val conditions: List<StudyCondition>,
+    val appVersion: String,
+    val deviceModel: String,
+    val screenDensityDpi: Int,
+    val eventCounts: Map<String, Int>,   // "touch" -> 47, "sensor" -> 4200, ...
+) {
+    // Not serialized (no backing field) — backend derives the same label.
+    val isImpostorLabel: Boolean get() = operatorId != targetProfileUserId
+}
 
 /**
  * Extracted features from raw behavioral data (sent to LLM)
@@ -89,7 +156,7 @@ data class BehavioralFeatures(
     val totalTouchEvents: Int,
     val avgTouchSize: Double,
     val avgTouchDurationMs: Double,
-    val avgSwipeVelocity: Double,
+    val avgSwipeVelocity: Double,   // dp/s since schema v2 (px/s in v1)
 
     // Sensor - Gyroscope stability
     val gyroStabilityX: Double,
@@ -124,7 +191,7 @@ data class BehavioralFeatures(
     val burstCount: Int = 0,
     val avgBurstLength: Double = 0.0,
 
-    // Phase 1 — Enhanced Touch
+    // Phase 1 — Enhanced Touch. Schema v2: centroid/spread/length in dp.
     val touchCentroidX: Double = 0.0,
     val touchCentroidY: Double = 0.0,
     val touchSpreadX: Double = 0.0,
@@ -219,11 +286,11 @@ data class BehavioralFeatures(
 
     // FR-CL-13 — Touch micro-biometrics (6 features, pure extractor — no new
     // collector / sensor / permission). All zero-defaults for backend
-    // backward-compat.
-    val avgTapPrecisionOffsetPx: Double = 0.0,
-    val tapPrecisionStdDev: Double = 0.0,
-    val avgInterTapVelocityPxPerMs: Double = 0.0,
-    val interTapVelocityStdDev: Double = 0.0,
+    // backward-compat. Schema v2: dp units (density-normalized).
+    val avgTapPrecisionOffsetDp: Double = 0.0,
+    val tapPrecisionStdDev: Double = 0.0,        // dp since schema v2
+    val avgInterTapVelocityDpPerMs: Double = 0.0,
+    val interTapVelocityStdDev: Double = 0.0,    // dp/ms since schema v2
     val dominantHandSide: String = "AMBIGUOUS",
     val tapJitterPostDownMs: Double = 0.0,
 )

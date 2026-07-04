@@ -35,6 +35,9 @@ object AppRoutes {
     const val DEV_MANUAL_OVERRIDE = "dev/manual-override"
     const val DEV_DESIGN_SYSTEM = "dev/design-system"
 
+    /** TASK-036 — study session labeling (entry visible in study flavor only). */
+    const val DEV_STUDY_SESSION = "dev/study-session"
+
     // ── Legacy POC routes — folded into Dev Menu at TASK-024 ──────────
     /** Existing ProfileScreen — moves under DEV_PROFILE at TASK-024. */
     const val PROFILE_LEGACY = "profile"

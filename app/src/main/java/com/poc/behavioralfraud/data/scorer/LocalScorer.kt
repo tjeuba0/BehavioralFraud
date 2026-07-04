@@ -29,10 +29,15 @@ internal object LocalScoreRules {
     const val WEIGHT_DARK_ANOMALY = 15
 
     // ── Trigger thresholds ─────────────────────────────────────────
-    const val TAP_PRECISION_OFFSET_MAX_PX = 2.0
-    const val TAP_PRECISION_STD_MAX_PX = 1.0
+    // TASK-033 / schema v2: feature units changed px → dp. Thresholds
+    // converted from the v1 px values at reference density 3.0
+    // (2.0px→0.67dp, 1.0px→0.33dp, 0.005px/ms→0.00167dp/ms). Must match
+    // BE `risk_rule_engine.py` digit-for-digit.
+    // TODO: recalibrate from study data once collected.
+    const val TAP_PRECISION_OFFSET_MAX_DP = 0.67
+    const val TAP_PRECISION_STD_MAX_DP = 0.33
     const val TAP_PRECISION_MIN_TOUCHES = 5
-    const val VELOCITY_STD_MAX = 0.005
+    const val VELOCITY_STD_MAX_DP_PER_MS = 0.00167
     const val VELOCITY_MIN_TOUCHES = 5
     const val DARK_LIGHT_LUX_MAX = 10.0
     const val DARK_HOUR_MIN = 0
@@ -55,14 +60,14 @@ internal object LocalScoreRules {
             score += WEIGHT_GPS_SPOOFING
             reasons.add(REASON_GPS_SPOOFING)
         }
-        if (features.avgTapPrecisionOffsetPx < TAP_PRECISION_OFFSET_MAX_PX &&
-            features.tapPrecisionStdDev < TAP_PRECISION_STD_MAX_PX &&
+        if (features.avgTapPrecisionOffsetDp < TAP_PRECISION_OFFSET_MAX_DP &&
+            features.tapPrecisionStdDev < TAP_PRECISION_STD_MAX_DP &&
             features.totalTouchEvents >= TAP_PRECISION_MIN_TOUCHES
         ) {
             score += WEIGHT_BOT_TAP_PRECISION
             reasons.add(REASON_BOT_TAP_PRECISION)
         }
-        if (features.interTapVelocityStdDev < VELOCITY_STD_MAX &&
+        if (features.interTapVelocityStdDev < VELOCITY_STD_MAX_DP_PER_MS &&
             features.totalTouchEvents >= VELOCITY_MIN_TOUCHES
         ) {
             score += WEIGHT_SYNTHETIC_VELOCITY

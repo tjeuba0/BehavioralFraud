@@ -174,7 +174,7 @@ internal fun VerificationResultView(
                 FeatureRow("Avg touch size", String.format("%.4f", features.avgTouchSize))
                 FeatureRow("Avg touch duration", "${String.format("%.1f", features.avgTouchDurationMs)}ms")
                 FeatureRow("Avg touch pressure", String.format("%.4f", features.avgTouchPressure))
-                FeatureRow("Avg swipe velocity", "${String.format("%.1f", features.avgSwipeVelocity)} px/s")
+                FeatureRow("Avg swipe velocity", "${String.format("%.1f", features.avgSwipeVelocity)} dp/s")
                 FeatureRow("Gyro stability (X)", String.format("%.6f", features.gyroStabilityX))
                 FeatureRow("Gyro stability (Y)", String.format("%.6f", features.gyroStabilityY))
                 FeatureRow("Gyro stability (Z)", String.format("%.6f", features.gyroStabilityZ))

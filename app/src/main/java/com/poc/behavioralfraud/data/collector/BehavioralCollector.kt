@@ -14,6 +14,7 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.MediaStore
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.DefaultLifecycleObserver
@@ -49,6 +50,8 @@ class BehavioralCollector(private val context: Context) : DefaultLifecycleObserv
     private var sessionId = ""
     private var sessionStartTime = 0L
     private var sessionEndTime = 0L
+    private var sessionStartTimeNanos = 0L
+    private var sessionEndTimeNanos = 0L
     @Volatile
     private var isCollecting = false
 
@@ -71,6 +74,7 @@ class BehavioralCollector(private val context: Context) : DefaultLifecycleObserv
     private var screenWidthValue = 0
     private var screenHeightValue = 0
     private var screenDensityValue = 0.0
+    private var screenDensityDpiValue = 0
     private var batteryLevelValue = 0
     private var isChargingValue = false
 
@@ -104,8 +108,8 @@ class BehavioralCollector(private val context: Context) : DefaultLifecycleObserv
                 Sensor.TYPE_GYROSCOPE -> addXYZ("gyroscope", event)
                 Sensor.TYPE_MAGNETIC_FIELD -> addXYZ("magnetometer", event)
                 Sensor.TYPE_LINEAR_ACCELERATION -> addXYZ("linear_acceleration", event)
-                Sensor.TYPE_LIGHT -> addScalar("light", event.values[0])
-                Sensor.TYPE_PROXIMITY -> addScalar("proximity", event.values[0])
+                Sensor.TYPE_LIGHT -> addScalar("light", event.values[0], event.timestamp)
+                Sensor.TYPE_PROXIMITY -> addScalar("proximity", event.values[0], event.timestamp)
                 Sensor.TYPE_ROTATION_VECTOR -> {
                     // Convert quaternion → [azimuth, pitch, roll] in radians.
                     SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values)
@@ -117,6 +121,7 @@ class BehavioralCollector(private val context: Context) : DefaultLifecycleObserv
                             x = orientationOut[1],  // pitch
                             y = orientationOut[2],  // roll
                             z = orientationOut[0],  // azimuth (kept for completeness)
+                            eventTimeNanos = event.timestamp,
                         ),
                     )
                 }
@@ -134,11 +139,14 @@ class BehavioralCollector(private val context: Context) : DefaultLifecycleObserv
                 x = event.values[0],
                 y = event.values[1],
                 z = event.values[2],
+                // Hardware timestamp (elapsedRealtimeNanos at sampling time) —
+                // more accurate than handler delivery time for inter-sample math.
+                eventTimeNanos = event.timestamp,
             ),
         )
     }
 
-    private fun addScalar(type: String, value: Float) {
+    private fun addScalar(type: String, value: Float, eventTimeNanos: Long) {
         sensorEvents.add(
             SensorEvent(
                 timestamp = System.currentTimeMillis(),
@@ -146,6 +154,7 @@ class BehavioralCollector(private val context: Context) : DefaultLifecycleObserv
                 x = value,
                 y = 0f,
                 z = 0f,
+                eventTimeNanos = eventTimeNanos,
             ),
         )
     }
@@ -186,8 +195,15 @@ class BehavioralCollector(private val context: Context) : DefaultLifecycleObserv
         overLimitSheetShownAt = 0L
         decisionTimeOverLimitMs = 0L
 
-        sessionId = UUID.randomUUID().toString().take(8)
+        sessionId = UUID.randomUUID().toString()
         sessionStartTime = System.currentTimeMillis()
+        sessionStartTimeNanos = SystemClock.elapsedRealtimeNanos()
+        // Reset BOTH end timestamps — otherwise a second session in the same
+        // collector instance inherits the previous session's end time, and
+        // extractFeatures()/getSession() (which fall back to it when > 0)
+        // would compute a negative sessionDurationMs.
+        sessionEndTime = 0L
+        sessionEndTimeNanos = 0L
         isCollecting = true
 
         // Phase 2 — Check initial call state
@@ -242,7 +258,8 @@ class BehavioralCollector(private val context: Context) : DefaultLifecycleObserv
             NavigationEvent(
                 timestamp = sessionStartTime,
                 eventType = "screen_enter",
-                detail = "transfer_screen"
+                detail = "transfer_screen",
+                eventTimeNanos = sessionStartTimeNanos
             )
         )
     }
@@ -254,6 +271,7 @@ class BehavioralCollector(private val context: Context) : DefaultLifecycleObserv
         }
 
         sessionEndTime = System.currentTimeMillis()
+        sessionEndTimeNanos = SystemClock.elapsedRealtimeNanos()
         isCollecting = false
         sensorManager.unregisterListener(sensorListener)
 
@@ -272,7 +290,8 @@ class BehavioralCollector(private val context: Context) : DefaultLifecycleObserv
             NavigationEvent(
                 timestamp = sessionEndTime,
                 eventType = "confirm_tap",
-                detail = "transfer_confirm"
+                detail = "transfer_confirm",
+                eventTimeNanos = sessionEndTimeNanos
             )
         )
     }
@@ -302,7 +321,14 @@ class BehavioralCollector(private val context: Context) : DefaultLifecycleObserv
                 size = size,
                 touchMajor = touchMajor,
                 downTime = downTime,
-                eventTime = eventTime
+                eventTime = eventTime,
+                // Derive nanos from the MotionEvent's own time, not the clock at
+                // handler-processing time: batched/delayed dispatch would otherwise
+                // skew inter-tap timing away from the eventTime the on-device
+                // features use. eventTime is uptimeMillis; while the screen is on
+                // (any active transfer) it advances in lockstep with the
+                // elapsedRealtime clock used for sensor/session nanos.
+                eventTimeNanos = eventTime * 1_000_000L
             )
         )
     }
@@ -322,7 +348,8 @@ class BehavioralCollector(private val context: Context) : DefaultLifecycleObserv
                 newLength = newLength,
                 lengthDelta = delta,
                 isPaste = delta >= 3,  // 3+ chars at once = likely paste (avoids autocorrect false positives)
-                isDeletion = delta < 0
+                isDeletion = delta < 0,
+                eventTimeNanos = SystemClock.elapsedRealtimeNanos()
             )
         )
     }
@@ -333,7 +360,8 @@ class BehavioralCollector(private val context: Context) : DefaultLifecycleObserv
             NavigationEvent(
                 timestamp = System.currentTimeMillis(),
                 eventType = "field_focus",
-                detail = fieldName
+                detail = fieldName,
+                eventTimeNanos = SystemClock.elapsedRealtimeNanos()
             )
         )
     }
@@ -348,6 +376,7 @@ class BehavioralCollector(private val context: Context) : DefaultLifecycleObserv
                 timestamp = overLimitSheetShownAt,
                 eventType = "over_limit_sheet_shown",
                 detail = "napas",
+                eventTimeNanos = SystemClock.elapsedRealtimeNanos(),
             )
         )
     }
@@ -365,6 +394,7 @@ class BehavioralCollector(private val context: Context) : DefaultLifecycleObserv
                 timestamp = now,
                 eventType = "over_limit_sheet_decision",
                 detail = decision,
+                eventTimeNanos = SystemClock.elapsedRealtimeNanos(),
             )
         )
     }
@@ -378,7 +408,9 @@ class BehavioralCollector(private val context: Context) : DefaultLifecycleObserv
             textChangeEvents = textChangeEvents.toList(),
             sensorEvents = sensorEvents.toList(),
             navigationEvents = navigationEvents.toList(),
-            transaction = transaction
+            transaction = transaction,
+            startTimeNanos = sessionStartTimeNanos,
+            endTimeNanos = if (sessionEndTimeNanos > 0) sessionEndTimeNanos else SystemClock.elapsedRealtimeNanos()
         )
     }
 
@@ -392,10 +424,12 @@ class BehavioralCollector(private val context: Context) : DefaultLifecycleObserv
         val sensorSnapshot = sensorEvents.toList()
         val navSnapshot = navigationEvents.toList()
 
-        // Compute base + enhanced features (delegated to FeatureComputation.kt)
-        val base = computeBaseFeatures(textSnapshot, touchSnapshot, sensorSnapshot, navSnapshot, sessionStartTime, endTime)
+        // Compute base + enhanced features (delegated to FeatureComputation.kt).
+        // Schema v2: screen-length features density-normalized to dp.
+        val density = context.resources.displayMetrics.density
+        val base = computeBaseFeatures(textSnapshot, touchSnapshot, sensorSnapshot, navSnapshot, sessionStartTime, endTime, density)
         val keystroke = computeKeystrokeEnhanced(base.sortedTextEvents, base.interCharDelays, base.perFieldAvgDelay)
-        val touchEnh = computeTouchEnhanced(base.downEvents, base.moveEvents, base.touchDurations)
+        val touchEnh = computeTouchEnhanced(base.downEvents, base.moveEvents, base.touchDurations, density)
         val motion = computeMotionEnhanced(base.accelEvents)
         val nav = computeNavigationEnhanced(touchSnapshot, textSnapshot, navSnapshot, endTime)
 
@@ -418,7 +452,7 @@ class BehavioralCollector(private val context: Context) : DefaultLifecycleObserv
         // === FR-CL-13: Touch micro-biometrics (6 features, pure extractor) ===
         val touchMicro = computeTouchMicroBiometrics(
             touchEvents = touchSnapshot,
-            density = context.resources.displayMetrics.density,
+            density = density,
             touchCentroidX = touchEnh.touchCentroidX,
             screenWidthPx = screenWidthValue,
         )
@@ -521,9 +555,9 @@ class BehavioralCollector(private val context: Context) : DefaultLifecycleObserv
             rotationVectorPitchStdDev = extSensors.rotationVectorPitchStdDev,
             rotationVectorRollStdDev = extSensors.rotationVectorRollStdDev,
             // FR-CL-13 — Touch micro-biometrics
-            avgTapPrecisionOffsetPx = touchMicro.avgTapPrecisionOffsetPx,
+            avgTapPrecisionOffsetDp = touchMicro.avgTapPrecisionOffsetDp,
             tapPrecisionStdDev = touchMicro.tapPrecisionStdDev,
-            avgInterTapVelocityPxPerMs = touchMicro.avgInterTapVelocityPxPerMs,
+            avgInterTapVelocityDpPerMs = touchMicro.avgInterTapVelocityDpPerMs,
             interTapVelocityStdDev = touchMicro.interTapVelocityStdDev,
             dominantHandSide = touchMicro.dominantHandSide,
             tapJitterPostDownMs = touchMicro.tapJitterPostDownMs,
@@ -585,6 +619,7 @@ class BehavioralCollector(private val context: Context) : DefaultLifecycleObserv
         screenWidthValue = displayMetrics.widthPixels
         screenHeightValue = displayMetrics.heightPixels
         screenDensityValue = displayMetrics.density.toDouble()
+        screenDensityDpiValue = displayMetrics.densityDpi
 
         val batteryManager = context.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
         batteryLevelValue = batteryManager?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: 0
@@ -631,4 +666,8 @@ class BehavioralCollector(private val context: Context) : DefaultLifecycleObserv
         "touch" to touchEvents.size, "textChange" to textChangeEvents.size,
         "sensor" to sensorEvents.size, "navigation" to navigationEvents.size
     )
+
+    fun getSessionId(): String = sessionId
+
+    fun getScreenDensityDpi(): Int = screenDensityDpiValue
 }

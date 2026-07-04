@@ -1,15 +1,24 @@
 package com.poc.behavioralfraud.ui.screens.transfer
 
 import android.app.Application
+import android.os.Build
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.poc.behavioralfraud.BuildConfig
 import com.poc.behavioralfraud.data.collector.BehavioralCollector
 import com.poc.behavioralfraud.data.mock.MockBank
 import com.poc.behavioralfraud.data.mock.MockTransferLimits
 import com.poc.behavioralfraud.data.model.BehavioralFeatures
 import com.poc.behavioralfraud.data.model.BehavioralProfile
+import com.poc.behavioralfraud.data.model.FEATURE_SCHEMA_VERSION
 import com.poc.behavioralfraud.data.model.FraudAnalysisResult
+import com.poc.behavioralfraud.data.model.SessionMetadata
+import com.poc.behavioralfraud.data.model.SessionType
+import com.poc.behavioralfraud.data.model.TransactionInfo
+import com.poc.behavioralfraud.data.study.RawSessionSink
+import com.poc.behavioralfraud.data.study.StudySessionConfig
+import com.poc.behavioralfraud.data.study.StudySessionSpec
 import com.poc.behavioralfraud.data.repository.ProfileRepository
 import com.poc.behavioralfraud.data.scorer.LocalScorer
 import com.poc.behavioralfraud.network.BackendClient
@@ -47,6 +56,8 @@ class TransferOrchestratorViewModel(application: Application) : AndroidViewModel
     private val profileRepo = ProfileRepository(application)
     private val backendClient = BackendClient()
     private val localScorer = LocalScorer()
+    // Flavor-resolved: study = spool+upload, production = no-op (TASK-035).
+    private val rawSessionSink = RawSessionSink(application, backendClient)
 
     private var sessionActive: Boolean = false
 
@@ -153,36 +164,155 @@ class TransferOrchestratorViewModel(application: Application) : AndroidViewModel
      * Caller wraps in withContext(Dispatchers.IO).
      */
     private fun runVerificationPipeline() {
-        // 1. Snapshot features then end session
+        // TASK-036 — one-shot study labels armed from the Dev Menu. Consuming
+        // clears the spec so the next session can never inherit the previous
+        // participant's labels; unarmed sessions run the production path.
+        val studySpec = StudySessionConfig.consume()
+
+        // 1. End the session FIRST, then snapshot features. stopSession freezes
+        // sessionEndTime; extracting after it (and getSession at step 4) both
+        // read that same frozen timestamp, so the on-device feature vector and
+        // the raw-recompute agree on sessionDurationMs / timeFromLastInputToConfirm.
+        // Study sessions ignore the device-local profile entirely — on a shared
+        // study device it belongs to whoever enrolled first, so its hesitation
+        // baseline is contamination, not context.
         val profile = profileRepo.getProfile()
         val enrollmentFeatures = profileRepo.getEnrollmentFeaturesList()
-        val features = collector.extractFeatures(profile, enrollmentFeatures)
         if (sessionActive) {
             collector.stopSession()
             sessionActive = false
         }
-
-        // 2. Silent enrollment OR verification
-        val txSummary = txSummary()
-        val record = if (profile == null) {
-            silentEnroll(features, txSummary)
+        val features = if (studySpec == null) {
+            collector.extractFeatures(profile, enrollmentFeatures)
         } else {
-            silentVerify(features, profile, enrollmentFeatures, txSummary)
+            collector.extractFeatures()
+        }
+        val metadata = buildMetadata(studySpec)
+
+        // 2. Raw session sink (TASK-035) — BEFORE any backend call. The sink
+        // spools the raw session to disk first (study flavor; no-op in
+        // production), so a process death during the timeout-prone enroll/
+        // verify calls below can never lose the one-shot study session.
+        // Transaction content is never handed to the sink (empty
+        // TransactionInfo; sink also redacts).
+        runCatching {
+            runBlockingIO {
+                rawSessionSink.submit(collector.getSession(TransactionInfo("", "", "")), metadata)
+            }
+        }.onFailure { Log.w(TAG, "Raw session sink error", it) }
+
+        // 3. Enroll-vs-verify: production branches on local profile presence;
+        // study branches on the operator-selected sessionType.
+        val txSummary = txSummary()
+        val record = when (selectPipelineBranch(studySpec, hasLocalProfile = profile != null)) {
+            PipelineBranch.STUDY_ENROLL -> studyEnroll(studySpec!!, features, metadata, txSummary)
+            PipelineBranch.STUDY_VERIFY -> studyVerify(studySpec!!, features, metadata, txSummary)
+            PipelineBranch.PROD_ENROLL -> silentEnroll(features, metadata, txSummary)
+            PipelineBranch.PROD_VERIFY ->
+                silentVerify(features, profile!!, enrollmentFeatures, metadata, txSummary)
         }
 
-        // 3. Persist record
+        // 4. Persist record
         profileRepo.addVerificationRecord(record)
         Log.d(TAG, "Verification recorded: score=${record.riskScore} src=${record.source}")
     }
 
+    /**
+     * TASK-032 — session metadata attached to every backend payload. Without a
+     * study spec this is a PRODUCTION-labeled session where operator == target,
+     * so the derived impostor label is false. With one, labels come from what
+     * the operator armed on the Study Session screen (TASK-036).
+     */
+    private fun buildMetadata(spec: StudySessionSpec? = null): SessionMetadata = SessionMetadata(
+        sessionId = collector.getSessionId(),
+        schemaVersion = FEATURE_SCHEMA_VERSION,
+        sessionType = spec?.sessionType ?: SessionType.PRODUCTION,
+        operatorId = spec?.operatorId ?: USER_ID,
+        targetProfileUserId = spec?.targetProfileUserId ?: USER_ID,
+        conditions = spec?.conditions ?: emptyList(),
+        appVersion = BuildConfig.VERSION_NAME,
+        deviceModel = Build.MODEL ?: "",
+        screenDensityDpi = collector.getScreenDensityDpi(),
+        eventCounts = collector.getEventCounts(),
+    )
+
+    /**
+     * TASK-036 — study enrollment: keyed by the target participant, straight
+     * to the backend. Never touches the device-local [ProfileRepository] —
+     * many participants share one study device, a single local profile slot
+     * is meaningless there.
+     */
+    private fun studyEnroll(
+        spec: StudySessionSpec,
+        features: BehavioralFeatures,
+        metadata: SessionMetadata,
+        txSummary: String,
+    ): ProfileRepository.VerificationRecord {
+        val reasoning = try {
+            val response = runBlockingIO {
+                backendClient.enrollSession(spec.targetProfileUserId, features, metadata)
+            }
+            "[STUDY ${spec.sessionType}] op=${spec.operatorId} target=${spec.targetProfileUserId}" +
+                " — enrollment ${response.enrollmentCount}/$MIN_BASELINE (${response.status})"
+        } catch (e: Exception) {
+            Log.w(TAG, "Study enroll failed — raw session stays in spool", e)
+            "[STUDY ${spec.sessionType}] enroll FAILED: ${e.message} — raw session spooled"
+        }
+        return ProfileRepository.VerificationRecord(
+            timestampMs = System.currentTimeMillis(),
+            riskScore = 0,
+            reasoning = reasoning,
+            txSummary = txSummary,
+            source = "study-enrollment",
+        )
+    }
+
+    /**
+     * TASK-036 — study verification against the TARGET participant's backend
+     * profile. No [LocalScorer] fallback: a locally-scored result would poison
+     * study labels, and the raw session is already spooled (TASK-035) so a
+     * backend failure loses nothing.
+     */
+    private fun studyVerify(
+        spec: StudySessionSpec,
+        features: BehavioralFeatures,
+        metadata: SessionMetadata,
+        txSummary: String,
+    ): ProfileRepository.VerificationRecord {
+        val (score, reasoning) = try {
+            val targetProfile = runBlockingIO { backendClient.getProfile(spec.targetProfileUserId) }
+            if (targetProfile == null) {
+                0 to "[STUDY ${spec.sessionType}] no backend profile for" +
+                    " ${spec.targetProfileUserId} — NOT scored, raw session spooled"
+            } else {
+                val result = runBlockingIO {
+                    backendClient.verifyTransaction(spec.targetProfileUserId, features, targetProfile, metadata)
+                }
+                result.riskScore to "[STUDY ${spec.sessionType}] op=${spec.operatorId}" +
+                    " vs ${spec.targetProfileUserId}: ${result.riskLevel} — ${result.explanation}"
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Study verify failed — raw session stays in spool", e)
+            0 to "[STUDY ${spec.sessionType}] verify FAILED: ${e.message} — raw session spooled"
+        }
+        return ProfileRepository.VerificationRecord(
+            timestampMs = System.currentTimeMillis(),
+            riskScore = score,
+            reasoning = reasoning,
+            txSummary = txSummary,
+            source = "study-verify",
+        )
+    }
+
     private fun silentEnroll(
         features: BehavioralFeatures,
+        metadata: SessionMetadata,
         txSummary: String,
     ): ProfileRepository.VerificationRecord {
         // Send to backend; if it builds profile, save it. Otherwise just log baseline.
         val (reasoning, score) = try {
             val response = runBlockingIO {
-                backendClient.enrollSession(USER_ID, features)
+                backendClient.enrollSession(USER_ID, features, metadata)
             }
             profileRepo.addEnrollmentFeatures(features)
             if (response.status == "completed" && response.profile != null) {
@@ -210,11 +340,12 @@ class TransferOrchestratorViewModel(application: Application) : AndroidViewModel
         features: BehavioralFeatures,
         profile: BehavioralProfile,
         enrollmentFeatures: List<BehavioralFeatures>,
+        metadata: SessionMetadata,
         txSummary: String,
     ): ProfileRepository.VerificationRecord {
         val (result, source) = try {
             val backendResult = runBlockingIO {
-                backendClient.verifyTransaction(USER_ID, features, profile)
+                backendClient.verifyTransaction(USER_ID, features, profile, metadata)
             }
             backendResult to "backend"
         } catch (e: Exception) {
@@ -320,4 +451,23 @@ sealed class TransferEvent {
     data object NavigateToSuccess : TransferEvent()
     data object ShowOverLimitSheet : TransferEvent()
     data class ShowError(val message: String) : TransferEvent()
+}
+
+/**
+ * TASK-036 — pipeline routing, extracted as a pure function so the
+ * enroll-vs-verify decision is unit-testable without Android plumbing.
+ * Production branches on local profile presence; study branches on the
+ * operator-selected sessionType (local profile is irrelevant on a shared
+ * study device).
+ */
+internal enum class PipelineBranch { STUDY_ENROLL, STUDY_VERIFY, PROD_ENROLL, PROD_VERIFY }
+
+internal fun selectPipelineBranch(
+    spec: StudySessionSpec?,
+    hasLocalProfile: Boolean,
+): PipelineBranch = when {
+    spec != null && spec.sessionType == SessionType.GENUINE_ENROLL -> PipelineBranch.STUDY_ENROLL
+    spec != null -> PipelineBranch.STUDY_VERIFY
+    !hasLocalProfile -> PipelineBranch.PROD_ENROLL
+    else -> PipelineBranch.PROD_VERIFY
 }

@@ -25,6 +25,7 @@ import com.poc.behavioralfraud.ui.screens.dev.ManualOverrideScreen
 import com.poc.behavioralfraud.ui.screens.dev.ProfileInspectorScreen
 import com.poc.behavioralfraud.ui.screens.dev.RiskHistoryScreen
 import com.poc.behavioralfraud.ui.screens.dev.SessionInspectorScreen
+import com.poc.behavioralfraud.ui.screens.dev.StudySessionScreen
 import com.poc.behavioralfraud.ui.screens.ProfileScreen
 import com.poc.behavioralfraud.ui.screens.TransferScreen
 import com.poc.behavioralfraud.ui.screens.TransferViewModel
@@ -183,6 +184,7 @@ fun AppNavigation() {
                 onSessionInspector = { navController.navigate(AppRoutes.DEV_SESSION) },
                 onManualOverride = { navController.navigate(AppRoutes.DEV_MANUAL_OVERRIDE) },
                 onDesignSystem = { navController.navigate(AppRoutes.DEV_DESIGN_SYSTEM) },
+                onStudySession = { navController.navigate(AppRoutes.DEV_STUDY_SESSION) },
             )
         }
         composable(AppRoutes.DEV_PROFILE) {
@@ -202,6 +204,11 @@ fun AppNavigation() {
         }
         composable(AppRoutes.DEV_DESIGN_SYSTEM) {
             DesignSystemPreviewScreen(onBack = { navController.popBackStack() })
+        }
+        // TASK-036 — route always registered; the entry is gated by
+        // BuildConfig.STUDY_MODE so production users never reach it.
+        composable(AppRoutes.DEV_STUDY_SESSION) {
+            StudySessionScreen(onBack = { navController.popBackStack() })
         }
     }
 }

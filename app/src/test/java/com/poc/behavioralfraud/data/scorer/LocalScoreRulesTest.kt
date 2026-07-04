@@ -47,9 +47,9 @@ class LocalScoreRulesTest {
         // FR-CL-13 defaults are 0.0 — but bot-precision and synthetic-velocity
         // rules trigger on `< threshold` so 0 < threshold fires unwanted rules.
         // Override to safely above-threshold values for a "neutral" baseline.
-        avgTapPrecisionOffsetPx = 10.0,    // > TAP_PRECISION_OFFSET_MAX_PX (2.0)
-        tapPrecisionStdDev = 5.0,          // > TAP_PRECISION_STD_MAX_PX (1.0)
-        interTapVelocityStdDev = 0.5,      // > VELOCITY_STD_MAX (0.005)
+        avgTapPrecisionOffsetDp = 10.0,    // > TAP_PRECISION_OFFSET_MAX_DP (0.67)
+        tapPrecisionStdDev = 5.0,          // > TAP_PRECISION_STD_MAX_DP (0.33)
+        interTapVelocityStdDev = 0.5,      // > VELOCITY_STD_MAX_DP_PER_MS (0.00167)
         // mockLocationDetected, otpPasted default false → correct.
     )
 
@@ -72,7 +72,7 @@ class LocalScoreRulesTest {
     @Test
     fun `bot tap precision rule fires when offset and std below thresholds and enough touches`() {
         val features = neutralFeatures().copy(
-            avgTapPrecisionOffsetPx = 0.5,
+            avgTapPrecisionOffsetDp = 0.5,
             tapPrecisionStdDev = 0.3,
             totalTouchEvents = 10,
         )
@@ -84,7 +84,7 @@ class LocalScoreRulesTest {
     @Test
     fun `bot tap precision rule silent when offset above threshold`() {
         val features = neutralFeatures().copy(
-            avgTapPrecisionOffsetPx = 5.0,
+            avgTapPrecisionOffsetDp = 5.0,
             tapPrecisionStdDev = 0.3,
             totalTouchEvents = 10,
         )
@@ -95,7 +95,7 @@ class LocalScoreRulesTest {
     @Test
     fun `bot tap precision rule silent when too few touches`() {
         val features = neutralFeatures().copy(
-            avgTapPrecisionOffsetPx = 0.5,
+            avgTapPrecisionOffsetDp = 0.5,
             tapPrecisionStdDev = 0.3,
             totalTouchEvents = 3,
         )
@@ -167,9 +167,9 @@ class LocalScoreRulesTest {
 
     @Test
     fun `tap precision offset at exact threshold does not fire`() {
-        // offset == 2.0 px is `<` strict, so does NOT fire
+        // offset == 0.67 dp is `<` strict, so does NOT fire
         val features = neutralFeatures().copy(
-            avgTapPrecisionOffsetPx = 2.0,
+            avgTapPrecisionOffsetDp = 0.67,
             tapPrecisionStdDev = 0.3,
             totalTouchEvents = 10,
         )
@@ -180,7 +180,7 @@ class LocalScoreRulesTest {
     @Test
     fun `tap precision offset just below threshold fires`() {
         val features = neutralFeatures().copy(
-            avgTapPrecisionOffsetPx = 1.99,
+            avgTapPrecisionOffsetDp = 0.66,
             tapPrecisionStdDev = 0.3,
             totalTouchEvents = 10,
         )
@@ -222,7 +222,7 @@ class LocalScoreRulesTest {
         // GPS spoof + bot tap + dark = 30 + 25 + 15 = 70
         val features = neutralFeatures().copy(
             mockLocationDetected = true,
-            avgTapPrecisionOffsetPx = 0.5,
+            avgTapPrecisionOffsetDp = 0.5,
             tapPrecisionStdDev = 0.3,
             totalTouchEvents = 10,
             lightAvgLux = 2.0,
@@ -241,7 +241,7 @@ class LocalScoreRulesTest {
         // 30 + 25 + 20 + 20 + 15 = 110, cap at SCORE_CAP = 100
         val features = neutralFeatures().copy(
             mockLocationDetected = true,
-            avgTapPrecisionOffsetPx = 0.5,
+            avgTapPrecisionOffsetDp = 0.5,
             tapPrecisionStdDev = 0.3,
             totalTouchEvents = 10,
             interTapVelocityStdDev = 0.001,
@@ -258,7 +258,7 @@ class LocalScoreRulesTest {
     fun `reasons preserve evaluation order gps then bot then otp`() {
         val features = neutralFeatures().copy(
             mockLocationDetected = true,
-            avgTapPrecisionOffsetPx = 0.5,
+            avgTapPrecisionOffsetDp = 0.5,
             tapPrecisionStdDev = 0.3,
             totalTouchEvents = 10,
             otpPasted = true,

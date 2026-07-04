@@ -4,8 +4,10 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import android.util.Log
 import com.poc.behavioralfraud.data.model.BehavioralFeatures
 import com.poc.behavioralfraud.data.model.BehavioralProfile
+import com.poc.behavioralfraud.data.model.FEATURE_SCHEMA_VERSION
 
 /**
  * Repository for storing and retrieving behavioral profiles.
@@ -18,10 +20,29 @@ class ProfileRepository(context: Context) {
     private val gson = Gson()
 
     companion object {
+        private const val TAG = "ProfileRepository"
         private const val KEY_PROFILE = "user_profile"
         private const val KEY_ENROLLMENT_FEATURES = "enrollment_features"
         private const val KEY_VERIFICATION_HISTORY = "verification_history"
+        private const val KEY_SCHEMA_VERSION = "schema_version"
         private const val MAX_HISTORY_ENTRIES = 100
+    }
+
+    init {
+        // TASK-033 schema guard — profiles/enrollments stored under an older
+        // feature schema (e.g. v1 px units) must never be compared against
+        // sessions computed under the current one (v2 dp units). Wipe on
+        // mismatch; harmless on fresh installs (prefs already empty).
+        val stored = prefs.getInt(KEY_SCHEMA_VERSION, -1)
+        if (stored != FEATURE_SCHEMA_VERSION) {
+            if (stored != -1 || prefs.contains(KEY_PROFILE) || prefs.contains(KEY_ENROLLMENT_FEATURES)) {
+                Log.w(TAG, "Feature schema changed ($stored → $FEATURE_SCHEMA_VERSION) — clearing stored profile data")
+            }
+            prefs.edit()
+                .clear()
+                .putInt(KEY_SCHEMA_VERSION, FEATURE_SCHEMA_VERSION)
+                .apply()
+        }
     }
 
     /**
@@ -174,9 +195,17 @@ class ProfileRepository(context: Context) {
     }
 
     /**
-     * Clear all data (reset)
+     * Clear all data (reset).
+     *
+     * Re-stamps the current schema version after clearing: otherwise data
+     * re-enrolled in the same process (before an app restart) is stored
+     * without a schema_version key, and the next ProfileRepository init would
+     * read -1, treat it as a schema mismatch, and wipe the fresh data.
      */
     fun clearAll() {
-        prefs.edit().clear().apply()
+        prefs.edit()
+            .clear()
+            .putInt(KEY_SCHEMA_VERSION, FEATURE_SCHEMA_VERSION)
+            .apply()
     }
 }

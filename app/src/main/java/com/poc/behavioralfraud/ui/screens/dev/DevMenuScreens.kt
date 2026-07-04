@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -45,6 +46,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.google.gson.GsonBuilder
+import com.poc.behavioralfraud.BuildConfig
 import com.poc.behavioralfraud.data.collector.BehavioralCollector
 import com.poc.behavioralfraud.data.repository.ProfileRepository
 import com.poc.behavioralfraud.ui.components.IPayButton
@@ -84,6 +86,7 @@ fun DevMenuScreen(
     onSessionInspector: () -> Unit,
     onManualOverride: () -> Unit,
     onDesignSystem: () -> Unit,
+    onStudySession: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -130,6 +133,16 @@ fun DevMenuScreen(
                 subtitle = "Showcase tokens + 13 components",
                 onClick = onDesignSystem,
             )
+            // TASK-036 — study-flavor-only entry: production builds keep the
+            // Dev Menu free of study tooling.
+            if (BuildConfig.STUDY_MODE) {
+                DevMenuEntry(
+                    icon = Icons.Default.Science,
+                    title = "Study Session",
+                    subtitle = "Arm nhãn operator/target cho phiên kế tiếp + sync raw spool",
+                    onClick = onStudySession,
+                )
+            }
 
             Spacer(Modifier.height(IPayTheme.spacing.s16))
 
@@ -652,11 +665,11 @@ private fun TouchMicroBiometricsSection(
                 color = IPayTheme.colors.textNeutralPrimary,
             )
             Spacer(Modifier.height(IPayTheme.spacing.s4))
-            EventCountRowText("avgTapPrecisionOffsetPx", format3(features.avgTapPrecisionOffsetPx))
+            EventCountRowText("avgTapPrecisionOffsetDp", format3(features.avgTapPrecisionOffsetDp))
             EventCountRowText("tapPrecisionStdDev", format3(features.tapPrecisionStdDev))
             EventCountRowText(
-                "avgInterTapVelocityPxPerMs",
-                format3(features.avgInterTapVelocityPxPerMs),
+                "avgInterTapVelocityDpPerMs",
+                format3(features.avgInterTapVelocityDpPerMs),
             )
             EventCountRowText("interTapVelocityStdDev", format3(features.interTapVelocityStdDev))
             EventCountRowText("tapJitterPostDownMs", format3(features.tapJitterPostDownMs))

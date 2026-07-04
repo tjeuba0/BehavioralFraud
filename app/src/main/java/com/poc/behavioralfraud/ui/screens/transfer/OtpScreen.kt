@@ -47,6 +47,7 @@ import com.poc.behavioralfraud.ui.components.IPayButton
 import com.poc.behavioralfraud.ui.components.IPayButtonSize
 import com.poc.behavioralfraud.ui.components.IPayButtonVariant
 import com.poc.behavioralfraud.ui.components.IPayScreenBackground
+import com.poc.behavioralfraud.ui.components.behavioralTouchCapture
 import com.poc.behavioralfraud.ui.components.IPayTopBar
 import com.poc.behavioralfraud.ui.components.IPayTopBarVariant
 import com.poc.behavioralfraud.ui.theme.IPayPalette
@@ -98,7 +99,9 @@ fun OtpScreen(
 
     IPayScreenBackground(modifier = modifier) {
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .behavioralTouchCapture(viewModel.collector),
     ) {
         IPayTopBar(
             title = "Xác nhận giao dịch",
